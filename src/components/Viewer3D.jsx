@@ -63,7 +63,8 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     controls.maxPolarAngle = Math.PI / 2 - 0.01;
     controls.minDistance = 6;
     controls.maxDistance = 6000;
-    controls.enableZoom = false; // el zoom con la rueda lo hace el visor: suave y hacia donde apunta el mouse
+    // zoom: con dos dedos (pellizco) lo hace OrbitControls; la rueda la toma el visor (suave y hacia el cursor) y no le llega a OrbitControls
+    controls.enableZoom = true;
     // Rueda (clic del medio) = desplazar; Mayús/Ctrl + rueda = girar. Izquierdo = seleccionar; derecho = menú.
     controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: null };
 
@@ -255,7 +256,9 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     let zoomPending = 0;
     const zoomPoint = new THREE.Vector3();
     const onWheelZoom = (e) => {
+      if (e.target !== renderer.domElement) return;
       e.preventDefault();
+      e.stopPropagation();
       const dy = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)));
       zoomPending += dy * 0.0016;
       zoomPending = Math.max(-1.5, Math.min(1.5, zoomPending));
@@ -269,7 +272,7 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
       if (!ray.ray.intersectPlane(plane, zoomPoint)) zoomPoint.copy(controls.target);
       S.current.anim = null;
     };
-    renderer.domElement.addEventListener('wheel', onWheelZoom, { passive: false });
+    el.addEventListener('wheel', onWheelZoom, { passive: false, capture: true });
     const stepZoom = () => {
       if (Math.abs(zoomPending) < 1e-4) { zoomPending = 0; return false; }
       const step = zoomPending * 0.22;
@@ -458,7 +461,7 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
       canvas.removeEventListener('mousedown', noMiddleScroll);
       canvas.removeEventListener('auxclick', noMiddleScroll);
       canvas.removeEventListener('contextmenu', noMenu);
-      renderer.domElement.removeEventListener('wheel', onWheelZoom);
+      el.removeEventListener('wheel', onWheelZoom, { capture: true });
       window.removeEventListener('keydown', syncMiddleMode);
       window.removeEventListener('keyup', syncMiddleMode);
       clearTimeout(st?.timer);
