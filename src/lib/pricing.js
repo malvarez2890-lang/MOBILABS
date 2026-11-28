@@ -15,13 +15,13 @@ const EDGE_PER_M = 450; // tapacanto, por metro
 const HW_RULES = [
   // los tornillos primero: sus nombres mencionan lo que fijan ("… (correderas)", "… (placas)")
   [/^tornillo o clavo/i, 12], [/^tornillo/i, 30], [/^clavo/i, 12],
-  [/confirmat/i, 70], [/^tarugo/i, 25], [/^tapa cubre/i, 15], [/^cola fr[ií]a.*1 kg/i, 6500], [/^cola fr[ií]a/i, 3500],
+  [/confirmat/i, 70], [/^tarugo para muro/i, 180], [/^tarugo/i, 25], [/^tapa cubre/i, 15], [/^cola fr[ií]a.*1 kg/i, 6500], [/^cola fr[ií]a/i, 3500],
   [/^bisagra/i, 1500], [/^jaladera de barra/i, 3500], [/^perilla/i, 1800], [/^perfil tirador de canto/i, 7500], [/^pist[oó]n/i, 2500],
   [/^nivelador/i, 900], [/^corredera/i, 6500],
   [/^rueda giratoria.*freno/i, 6500], [/^rueda giratoria/i, 4500],
   [/^pata met[aá]lica tubular/i, 8500], [/^pata de acero en diagonal/i, 10500], [/^tubo de acero/i, 4500],
   [/^placa de montaje|^placa o escuadra/i, 1800], [/^escuadra met[aá]lica/i, 700], [/^kit anti-vuelco/i, 1500],
-  [/^barniz|^sellador/i, 9000], [/^lija/i, 1500], [/^cera/i, 2500], [/^perno/i, 900], [/^coj[ií]n de respaldo/i, 25000], [/^coj[ií]n/i, 35000], [/^protector/i, 22000], [/^chapa de madera/i, 12000], [/^tapacanto de chapa/i, 900], [/^tope/i, 1500],
+  [/^barniz|^sellador/i, 9000], [/^lija/i, 1500], [/^cera/i, 2500], [/^perno/i, 900], [/^coj[ií]n de respaldo/i, 25000], [/^coj[ií]n/i, 35000], [/^protector/i, 22000], [/^chapa de madera/i, 12000], [/^tapacanto de chapa/i, 900], [/^tope/i, 1500], [/^prensa de banco/i, 45000],
 ];
 
 export const keyOfSheet = (id, choice, finish) => `sheet:${id}${choice === 'alt' ? ':alt' : choice === 'custom' ? ':custom' : ''}${finish ? `:${finish}` : ''}`;
@@ -90,7 +90,7 @@ const BAR_TERM = {
 const HW_TERMS = [
   [/^tapa cubre/i, 'tapa cubre tornillo confirmat adhesiva'], [/^tornillo confirmat/i, 'tornillo confirmat 7x50'], [/^tornillo o clavo 3/i, 'clavo 3x16 mm para trasera mdf'],
   [/^tornillo 4×40/i, 'tornillo madera 4x40 mm'], [/^tornillo (\d)×(\d+)/i, (m) => `tornillo madera ${m[1]}x${m[2]} mm`],
-  [/^tarugo/i, 'tarugo madera 8x30 mm'], [/^cola fr[ií]a.*1 kg/i, 'cola fria 1 kg'], [/^cola fr[ií]a/i, 'cola fria carpintero 250 ml'],
+  [/^tarugo para muro/i, 'tarugo fischer 8 mm con tornillo'], [/^tarugo/i, 'tarugo madera 8x30 mm'], [/^prensa de banco/i, 'prensa de banco carpintero'], [/^nivelador/i, 'nivelador regulable pata mueble'], [/^cola fr[ií]a.*1 kg/i, 'cola fria 1 kg'], [/^cola fr[ií]a/i, 'cola fria carpintero 250 ml'],
   [/^bisagra/i, 'bisagra cazoleta 35 mm cierre suave'], [/^jaladera de barra.*?(\d+) ?mm/i, (m) => `tirador barra ${m[1]} mm`],
   [/^jaladera/i, 'tirador barra 128 mm'], [/^perilla/i, 'perilla mueble'], [/^perfil tirador/i, 'perfil tirador gola aluminio'],
   [/^pist[oó]n/i, 'piston a gas mueble'], [/^nivelador/i, 'nivelador pata mueble regulable'],

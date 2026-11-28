@@ -8,6 +8,7 @@ import { HANDLE_TYPES, HANDLE_C2C, HINGE_MODES, handleFromValues, handleSummary 
 import { drawerUnit } from './drawers.js';
 import { credenza } from './credenza.js';
 import { buildBanca, buildMesaCentroListones, buildSofa } from './outdoor.js';
+import { buildMural, buildEstanteTaller, buildBancoTrabajo } from './workshop.js';
 
 // ---------- helpers para declarar parámetros (valores en cm salvo que se indique) ----------
 const num = (key, label, def, min, max, step = 1, unit = 'cm', extra = {}) => ({ type: 'num', key, label, def, min, max, step, unit, ...extra });
@@ -893,6 +894,76 @@ export const FURNITURE = [
       { name: 'Sofá de MDF', values: { estructura: 'tablero', mat: 'mdf18', plazas: 2 } },
     ],
     build(v) { return buildSofa(v); },
+  },
+  // ---------------------------------------------------------------- TALLER: MURAL DE HERRAMIENTAS (en altura)
+  {
+    id: 'mural', name: 'Mural de herramientas', desc: 'En altura: tablero con listones franceses, repisas murales o gabinete colgado',
+    params: [
+      sel('modelo', 'Modelo', 'panel', [['panel', 'Tablero de herramientas (listones franceses)'], ['repisas', 'Repisas murales'], ['gabinete', 'Gabinete mural con puertas']], { section: 'Medidas' }),
+      num('ancho', 'Ancho', 120, 40, 240),
+      num('alto', 'Alto', 80, 30, 120),
+      num('fondo', 'Fondo', 25, 15, 45, 1, 'cm', { visibleIf: (v) => v.modelo !== 'panel' }),
+      num('niveles', 'Niveles', 2, 1, 5, 1, 'u', { section: 'Estructura', visibleIf: (v) => v.modelo !== 'panel' }),
+      num('separacion', 'Separación entre listones', 15, 10, 30, 1, 'cm', { section: 'Estructura', visibleIf: (v) => v.modelo === 'panel' }),
+      sel('liston', 'Listones', 'tablero', [['tablero', 'Tiras del mismo tablero'], ['pino', 'Pino cepillado 1×4"']], { visibleIf: (v) => v.modelo === 'panel' }),
+      num('instalacion', 'Altura de instalación (desde el piso)', 140, 40, 200),
+      ...HANDLES((v) => v.modelo === 'gabinete'),
+      { ...MAT, def: 'mdf18' },
+    ],
+    presets: [
+      { name: 'Tablero de herramientas 120 × 80', values: {} },
+      { name: 'Tablero grande 200 × 100', values: { ancho: 200, alto: 100 } },
+      { name: 'Repisas murales en altura', values: { modelo: 'repisas', ancho: 120, alto: 60, fondo: 25, niveles: 2, instalacion: 160 } },
+      { name: 'Gabinete mural con puertas', values: { modelo: 'gabinete', ancho: 90, alto: 70, fondo: 30, niveles: 2, instalacion: 150 } },
+    ],
+    build(v) { return buildMural({ ...v, _handle: handleFromValues(v) }); },
+  },
+
+  // ---------------------------------------------------------------- TALLER: ESTANTERÍA
+  {
+    id: 'estanteTaller', name: 'Estantería de taller', desc: 'Alta y reforzada para bodega o taller: estructura de pino 2×4" o de tablero',
+    params: [
+      num('ancho', 'Ancho', 150, 60, 300, 1, 'cm', { section: 'Medidas' }),
+      num('alto', 'Alto', 200, 120, 240),
+      num('fondo', 'Fondo', 50, 30, 70),
+      sel('estructura', 'Estructura', 'pino', [['pino', 'Pino cepillado 2×4" con repisas de tablero'], ['tablero', 'Toda de tablero (MDF, terciado o melamina)']], { section: 'Estructura' }),
+      num('niveles', 'Repisas', 5, 2, 7, 1, 'u'),
+      num('altoPrimer', 'Altura de la repisa de abajo', 10, 5, 40, 1, 'cm', { visibleIf: (v) => v.estructura !== 'tablero' }),
+      sel('trasera', 'Parte trasera', 'rails', [['rails', 'Travesaños (abierta)'], ['hdf', 'Panel MDF 3 mm']], { visibleIf: (v) => v.estructura === 'tablero' }),
+      { ...MAT, def: 'mdf18', label: 'Tablero (repisas)' },
+    ],
+    presets: [
+      { name: 'Bodega 150 × 200, pino', values: {} },
+      { name: 'Ancha 240 cm (2 tramos)', values: { ancho: 240, alto: 200, fondo: 50 } },
+      { name: 'Angosta para pasillo', values: { ancho: 90, alto: 220, fondo: 35, niveles: 6 } },
+      { name: 'Toda de MDF', values: { estructura: 'tablero', ancho: 100, alto: 200, fondo: 40, niveles: 5 } },
+    ],
+    build(v) { return buildEstanteTaller(v); },
+  },
+
+  // ---------------------------------------------------------------- TALLER: BANCO DE TRABAJO
+  {
+    id: 'bancoTrabajo', name: 'Banco de trabajo', desc: 'Para cortar, armar y construir: patas de pino 4×4", cubierta doble y panel de herramientas',
+    params: [
+      num('ancho', 'Largo', 160, 100, 240, 1, 'cm', { section: 'Medidas' }),
+      num('fondo', 'Fondo', 70, 55, 90),
+      num('alto', 'Alto de trabajo', 90, 75, 100),
+      sel('cubierta', 'Cubierta', 'doble', [['doble', 'Doble tablero (MDF o terciado)'], ['tablones', 'Tablones de pino 2×4"']], { section: 'Estructura' }),
+      bool('repisa', 'Repisa inferior', true),
+      bool('panel', 'Panel de herramientas atrás', false),
+      num('altoPanel', 'Alto del panel', 60, 40, 100, 1, 'cm', { visibleIf: (v) => v.panel }),
+      sel('liston', 'Listones del panel', 'tablero', [['tablero', 'Tiras del mismo tablero'], ['pino', 'Pino cepillado 1×4"']], { visibleIf: (v) => v.panel }),
+      bool('prensa', 'Con prensa de banco', false),
+      sel('prensaLado', 'Prensa en la esquina', 'izq', [['izq', 'Izquierda'], ['der', 'Derecha']], { visibleIf: (v) => v.prensa }),
+      { ...MAT, def: 'mdf18', label: 'Tablero (cubierta, repisa y panel)' },
+    ],
+    presets: [
+      { name: 'Banco 160 × 70', values: {} },
+      { name: 'Con panel de herramientas', values: { panel: true, ancho: 180 } },
+      { name: 'Cubierta de tablones de pino', values: { cubierta: 'tablones', prensa: true } },
+      { name: 'Compacto 120 cm', values: { ancho: 120, fondo: 60 } },
+    ],
+    build(v) { return buildBancoTrabajo(v); },
   },
 ];
 

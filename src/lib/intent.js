@@ -6,6 +6,9 @@ import { FURNITURE } from './types.js';
  */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const TYPES = [
+  ['bancoTrabajo', /banco de trabajo|mesa de trabajo|meson de trabajo|banco de carpinter|workbench|banco para (cortar|armar|serruchar)/],
+  ['mural', /panel de herramientas|tablero de herramientas|organizador de herramientas|herramientas en (la )?(pared|muralla)|liston(es)? frances|mural|gabinete (mural|colgante)|repisas? (mural|colgante)/],
+  ['estanteTaller', /estanteria de (taller|bodega)|estante de (taller|bodega)|taller|cuarto de herramientas|bodega de herramientas/],
   ['exhibidor', /exhibidor|hojear|escalonad/],
   ['disqueria', /disqueria|bins?\b|cajon(es)? de (discos|vinilos)/],
   ['vinilos', /vinilo|(^|\s)discos?\b|\blps?\b|vinyl/],
@@ -18,9 +21,9 @@ const TYPES = [
   ['mesaCentro', /mesa de centro|mesa ratona|mesita|centro de living|mesa de living|mesa de terraza/],
   ['banca', /\bbancas?\b|banca de terraza/],
   ['sofa', /sofa|sillon|lounge|living de terraza|poltrona/],
-  ['mesa', /\bmesa\b(?! de centro| ratona| de living| de terraza)|comedor|redonda/],
+  ['mesa', /\bmesa\b(?! de centro| ratona| de living| de terraza| de trabajo)|comedor|redonda/],
   ['librero', /librero|biblioteca|libros/],
-  ['estante', /estante|estanteria|repisa|zapatero|zapatos|bodega|despensa/],
+  ['estante', /(?<!de )(estante|estanteria)(?! de (taller|bodega))|repisa|zapatero|zapatos|bodega|despensa/],
 ];
 const clampTo = (p, v) => Math.min(p.max, Math.max(p.min, Math.round(v / (p.step || 1)) * (p.step || 1)));
 

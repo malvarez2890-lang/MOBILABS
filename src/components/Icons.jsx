@@ -13,6 +13,9 @@ const P = {
   exhibidor: <><path d="M5 21V5l14 7v9z" /><path d="M5 14h14M9 14v-6M14 14V9" /></>,
   mesaCentro: <><rect x="3" y="10" width="18" height="3" /><path d="M5 13v6M19 13v6M5 17h14" /></>,
   banca: <><path d="M3 12h18M3 12v8M21 12v8M5 12V5M19 12V5M5 7h14" /></>,
+  mural: <><path d="M3 4h18v12H3zM3 8h18M3 12h18M7 8v3M12 12v3M17 8l-1 3" /></>,
+  estanteTaller: <><path d="M5 3v18M19 3v18M5 7h14M5 12h14M5 17h14" /></>,
+  bancoTrabajo: <><path d="M2 9h20v3H2zM4 12v9M20 12v9M4 17h16M8 9V6h3v3" /></>,
   sofa: <><path d="M4 11V7h16v4M2 11h4v5h12v-5h4v7H2zM4 18v2M20 18v2" /></>,
   vinilos: <><rect x="3" y="3" width="18" height="18" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></>,
 };
