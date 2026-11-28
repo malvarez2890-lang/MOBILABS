@@ -47,6 +47,8 @@
         #boot button.ready:hover{transform:translateY(-2px)}
         @keyframes bpulse{50%{box-shadow:0 8px 34px #42a9e9aa}}
         @keyframes bdraw{to{stroke-dashoffset:0}} @keyframes bfade{to{opacity:1}} @keyframes bload{to{transform:scaleX(1)}}
+        #boot{overflow-y:auto}
+        @media (max-height:560px){#boot .bx{width:min(680px,90vw,calc((100vh - 240px)*2.3))}#boot b{margin-top:6px;font-size:24px}#boot .bbar{margin-top:10px}#bootact{margin-top:12px}#boot button{padding:10px 22px;font-size:15px;min-width:180px;white-space:nowrap}#boot .bx{min-width:min(440px,92vw)}#boot #bootguest{min-width:160px}#bootnote{margin-top:6px}}
         @media (prefers-reduced-motion:reduce){#boot .ln{animation:none;stroke-dashoffset:0}}
       </style>
       <div class="bx">
