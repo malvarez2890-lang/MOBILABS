@@ -11,6 +11,17 @@ import { cm } from './util.js';
 
 const CLEAT = 90; // alto del listón francés
 
+/** Sube el mueble a su altura de instalación y dibuja la muralla detrás (solo de referencia: no se corta ni se mide). */
+function hangOnWall(p, liftMm) {
+  for (const part of p.parts) { part.min[1] += liftMm; part.center[1] += liftMm; }
+  for (const f of p.fixtures) f.min[1] += liftMm;
+  const r = p.result();
+  const [x0, , z0] = r.bbox.min;
+  const [x1, y1] = r.bbox.max;
+  r.fixtures.push({ id: 'wall', kind: 'wall', noBbox: true, min: [x0 - 300, 0, z0 - 30], size: [x1 - x0 + 600, y1 + 250, 30] });
+  return r;
+}
+
 /** Listones franceses horizontales sobre un tablero (cara frontal en z = zFront). Devuelve cuántos se pusieron. */
 function frenchCleats(p, { x0, w, y0, h, zFront, sep, cleatMat, boardMat }) {
   let n = 0;
@@ -46,7 +57,7 @@ export function buildMural(v) {
     cleatTips(p, n, v.liston);
     p.tip(`Instálalo con el borde de abajo a ~${inst} cm del piso: las herramientas que más usas quedan entre la cintura y los ojos.`);
     if (W > 1200) p.tip('Tablero de más de 1,2 m: atorníllalo también al centro para que no se pandee con el peso.');
-    return p.result();
+    return hangOnWall(p, inst * 10);
   }
   // repisas murales o gabinete con puertas: cuerpo de cajón colgado
   const D = v.fondo * 10;
@@ -64,7 +75,7 @@ export function buildMural(v) {
   }
   p.tip(`Cada nivel queda con ~${cm(r.rows[0].h)} cm de alto libre. Instálalo a ~${inst} cm del piso${door ? '' : '; deja lo pesado abajo'}.`);
   if (D > 300) p.tip('Más de 30 cm de fondo en altura: te vas a golpear la cabeza. Lo normal en un taller es 20–30 cm.');
-  return p.result();
+  return hangOnWall(p, inst * 10);
 }
 
 // ---------------------------------------------------------------- ESTANTERÍA DE TALLER (de piso, reforzada)
@@ -188,6 +199,9 @@ export function buildBancoTrabajo(v) {
   if (v.repisa !== false) p.hardware('Tornillo para madera 4×30 mm', 8, 'Repisa a los travesaños bajos');
   p.hardware('Nivelador regulable', 4, 'Bajo las patas: el piso de un taller nunca está plano');
   if (v.prensa) {
+    const vw = 170; const vh = 130; const vd = 230;
+    const vx = v.prensaLado === 'der' ? W - vw - 40 : 40;
+    p.fixture({ kind: 'vise', noBbox: true, min: [vx, H, D - vd + 70], size: [vw, vh, vd] }); // sobre la cubierta; las mordazas sobresalen 7 cm del borde
     p.hardware('Prensa de banco para carpintero', 1, `En la esquina delantera ${v.prensaLado === 'der' ? 'derecha' : 'izquierda'}, con pernos a la cubierta`);
     p.hardware('Perno coche 10×120 mm con tuerca', 4, 'Para fijar la prensa');
   }

@@ -512,6 +512,7 @@ export default function App() {
     ...model.notes,
   ];
   const warns = notes.filter((n) => n.level === 'warn');
+  const [dockEl, setDockEl] = useState(null);
   const tips = notes.filter((n) => n.level === 'info');
 
   // Don Viruta: reacciona a las alertas reales del modelo (con pausa, para no saltar mientras se arrastra un control)
@@ -702,7 +703,8 @@ export default function App() {
 
         <div className="notices">
           {warns.map((n, i) => <div key={`w${i}`} className="notice warn">⚠ {n.text}</div>)}
-          {tips.map((n, i) => <div key={`t${i}`} className="notice info">ℹ {n.text}</div>)}
+          {/* las notas del mueble las dice Don Viruta, desde aquí (se puede arrastrar a otro lado) */}
+          <div className="dv-dock" ref={setDockEl} />
         </div>
       </main>
 
@@ -754,6 +756,7 @@ export default function App() {
       )}
       <DonVirutaAssistant
         hidden={home || tourOpen}
+        dockEl={dockEl}
         warns={warns.map((n) => n.text)}
         notes={tips.map((n) => n.text)}
         onGoTab={(t) => { setTab(t); setMview('resultados'); }}

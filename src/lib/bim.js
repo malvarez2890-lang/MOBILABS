@@ -9,6 +9,7 @@ import { SITE_URL } from './print.js';
 const FIX = {
   handle: ['Metal (tirador)', '#aeb3ba'],
   metalLeg: ['Acero negro', '#2f3237'],
+  vise: ['Acero pintado (prensa)', '#3d5a73'],
   caster: ['Rueda', '#3a3d42'],
   productLeg: ['Madera (pata lista)', '#b98a55'],
   cushion: ['Tela (cojín)', '#3b3f45'],
@@ -40,7 +41,7 @@ const keysFor = (mat) => {
 /** Subcategoría de Revit según la pieza. */
 const groupOf = (name, kind, fx) => {
   if (fx === 'cushion') return 'Cojines';
-  if (fx) return fx === 'handle' ? 'Herrajes' : fx === 'metalLeg' && kind === 'tube' ? 'Estructura metálica' : 'Patas';
+  if (fx) return fx === 'handle' || fx === 'vise' ? 'Herrajes' : fx === 'metalLeg' && kind === 'tube' ? 'Estructura metálica' : 'Patas';
   if (/^Pata/.test(name)) return 'Patas';
   if (/^Puerta|^Frente de cajón/.test(name)) return 'Frentes';
   if (/de cajón$/.test(name)) return 'Cajones';
@@ -99,9 +100,9 @@ export function solidsOf(model, letterOf = new Map(), looks = new Map()) {
     add(p, p.name, matName, color, p.shape === 'disc' || p.shape === 'round' || p.shape === 'taperRound', letterOf.get(p.id) || '', groupOf(p.name, p.kind));
     if (tex) out[out.length - 1].keys = tex[2];
   });
-  model.fixtures.forEach((f) => {
+  model.fixtures.filter((f) => f.kind !== 'wall').forEach((f) => {
     const [name, color] = FIX[f.kind] || ['Herraje', '#8f979f'];
-    add(f, f.kind === 'handle' ? 'Tirador' : f.kind === 'caster' ? 'Rueda' : f.kind === 'cushion' ? 'Cojín' : 'Pata', name, color, f.kind === 'productLeg' && f.shape !== 'taperBox', '', groupOf('', f.tube ? 'tube' : '', f.kind));
+    add(f, f.kind === 'handle' ? 'Tirador' : f.kind === 'caster' ? 'Rueda' : f.kind === 'cushion' ? 'Cojín' : f.kind === 'vise' ? 'Prensa de banco' : 'Pata', name, color, f.kind === 'productLeg' && f.shape !== 'taperBox', '', groupOf('', f.tube ? 'tube' : '', f.kind));
   });
   return out;
 }

@@ -343,7 +343,7 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
       // encuadre: todo el mueble (fijo entre pasos) o solo lo visible (detalles ampliados)
       const box = new THREE.Box3();
       if (opts.frame === 'subset' || opts.explode) root.children.forEach((m) => { if (m.visible) box.expandByObject(m); });
-      else box.set(new THREE.Vector3(-bb.dims[0] / 20, 0, -bb.dims[2] / 20), new THREE.Vector3(bb.dims[0] / 20, bb.dims[1] / 10, bb.dims[2] / 20));
+      else { const y0 = (bb.min[1] || 0) / 10; box.set(new THREE.Vector3(-bb.dims[0] / 20, y0, -bb.dims[2] / 20), new THREE.Vector3(bb.dims[0] / 20, y0 + bb.dims[1] / 10, bb.dims[2] / 20)); }
       const target = box.getCenter(new THREE.Vector3());
       const bsz = box.getSize(new THREE.Vector3());
       const R = 0.5 * bsz.length();
@@ -362,10 +362,13 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
       }
       if (m > 0) { cam.position.copy(target).addScaledVector(dirV, dist * (m / 0.92)); cam.lookAt(target); cam.updateMatrixWorld(); }
       grid.visible = false;
+      const walls = root.children.filter((mm) => mm.userData.wall && mm.visible);
+      walls.forEach((mm) => { mm.visible = false; }); // la muralla de referencia no sale en planos ni manual
       renderer.setPixelRatio(1);
       renderer.setSize(w, h, false);
       renderer.setClearColor(0xffffff, 1);
       renderer.render(scene, cam);
+      walls.forEach((mm) => { mm.visible = true; });
       let url;
       const labels = opts.labels || [];
       if (labels.length) {
@@ -481,10 +484,11 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     const bb = latest.current.bbox;
     if (!camera || !bb || depth > 4) return;
     const [w, h, d] = bb.dims.map((n) => n / 10);
+    const y0 = (bb.min[1] || 0) / 10; // muebles colgados en la muralla parten sobre el piso
     camera.updateMatrixWorld();
     const v = new THREE.Vector3();
     let m = 0; // cuánto se acerca el mueble al borde de la pantalla (1 = justo en el borde)
-    for (const x of [-w / 2, w / 2]) for (const y of [0, h]) for (const z of [-d / 2, d / 2]) {
+    for (const x of [-w / 2, w / 2]) for (const y of [0, y0 + h]) for (const z of [-d / 2, d / 2]) {
       v.set(x, y, z).project(camera);
       m = Math.max(m, Math.abs(v.x), Math.abs(v.y));
     }
@@ -500,7 +504,8 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     const { camera, controls } = S.current;
     const { bbox: bb } = latest.current;
     if (!camera || !bb) return;
-    const [w, h, d] = bb.dims.map((v) => v / 10);
+    const [w, h0, d] = bb.dims.map((v) => v / 10);
+    const h = (bb.min[1] || 0) / 10 + h0; // en el visor se ve desde el piso: así se entiende la altura de lo que va colgado
     const size = Math.max(w, h, d, 30);
     const target = new THREE.Vector3(0, h / 2, 0);
     const dir = new THREE.Vector3(...(VIEWS[dirName] || VIEWS.iso)).normalize();
@@ -547,16 +552,17 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     // elementos comprados: tiradores, ruedas y patas metálicas
     const baseById = new Map(root.children.map((m) => [m.userData.id, m.userData.base]));
     latest.current.fixtures.forEach((f) => {
-      const { geo, color, metal } = fixtureGeometry(f);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.38, metalness: metal });
+      const { geo, color, metal, opacity } = fixtureGeometry(f);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: opacity ? 0.95 : 0.38, metalness: metal, transparent: !!opacity, opacity: opacity || 1, depthWrite: !opacity });
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.castShadow = true;
+      mesh.castShadow = !opacity;
+      mesh.receiveShadow = !!opacity;
       const base = new THREE.Vector3(
         (f.min[0] + f.size[0] / 2 - bx) / 10,
         (f.min[1] + f.size[1] / 2) / 10,
         (f.min[2] + f.size[2] / 2 - bz) / 10,
       );
-      mesh.userData = { id: f.id, fixture: true, parent: f.parent || null, pickId: f.parent || null, base, anchor: (f.parent && baseById.get(f.parent)) || base };
+      mesh.userData = { id: f.id, wall: f.kind === 'wall', fixture: true, parent: f.parent || null, pickId: f.parent || null, base, anchor: (f.parent && baseById.get(f.parent)) || base };
       mesh.position.copy(base);
       if (f.rot) mesh.rotation.set(f.rot[0], f.rot[1], f.rot[2]);
       root.add(mesh);
@@ -575,15 +581,16 @@ export default function Viewer3D({ parts, fixtures = [], bbox, explode, highligh
     S.current.invalidate?.();
     const { bbox: bb, explode: ex, highlight: hl, looks, hiddenIds } = latest.current;
     const cx = 0;
-    const cy = bb.dims[1] / 20;
+    const cy = (bb.min[1] || 0) / 10 + bb.dims[1] / 20;
     const cz = 0;
     root.children.forEach((m) => {
       const b = m.userData.base;
       const a = m.userData.anchor || b; // los tiradores se mueven junto con su puerta
+      const e = m.userData.wall ? 0 : ex; // la muralla no se mueve
       m.position.set(
-        b.x + (a.x - cx) * ex * 0.42,
-        b.y + (a.y - cy) * ex * 0.42,
-        b.z + (a.z - cz) * ex * 0.42,
+        b.x + (a.x - cx) * e * 0.42,
+        b.y + (a.y - cy) * e * 0.42,
+        b.z + (a.z - cz) * e * 0.42,
       );
       const ownerId = m.userData.fixture ? m.userData.parent : m.userData.id;
       m.visible = !(ownerId && hiddenIds && hiddenIds.has(ownerId)); // ocultas desde el menú

@@ -1013,12 +1013,18 @@ button.brand:hover .brand-text b { color: #8fd0ff; }
 }
 
 /* ---------- Don Viruta: asistente flotante (editor) ---------- */
-.dv { position: fixed; right: 18px; bottom: 18px; z-index: 36; }
-.dv .dv-avatar, .dv .dv-avatar img, .dv .dv-fab, .dv .dv-dot { border-radius: 50% !important; }
+.dv-float { position: fixed; right: 18px; bottom: 18px; z-index: 36; }
+.dv-avatar.dv-avatar, .dv-avatar.dv-avatar img, .dv-fab.dv-fab, .dv-dot.dv-dot { border-radius: 50% !important; }
 .dv-avatar { display: inline-block; flex: none; overflow: hidden; background: #efe2cc; box-shadow: inset 0 0 0 2px #b9844a; }
 .dv-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dv-fab { position: relative; display: block; padding: 0; border: 0; background: transparent; cursor: pointer; box-shadow: 0 6px 16px rgb(0 0 0 / .35); animation: dvIn .35s cubic-bezier(.2, .8, .2, 1) both; transition: transform .15s; }
+.dv-fab { position: relative; display: block; touch-action: none; padding: 0; border: 0; background: transparent; cursor: pointer; box-shadow: 0 6px 16px rgb(0 0 0 / .35); animation: dvIn .35s cubic-bezier(.2, .8, .2, 1) both; transition: transform .15s; }
 .dv-fab:hover, .dv-fab:focus-visible { transform: translateY(-2px) scale(1.04); }
+.dv-fab { cursor: grab; }
+.dv-float.dragging { transition: none; }
+.dv-float.dragging .dv-fab { cursor: grabbing; transform: scale(1.08); box-shadow: 0 12px 26px rgb(0 0 0 / .45); animation: none; }
+.dv-float.over-dock .dv-fab { outline: 3px dashed #b9844a; outline-offset: 3px; }
+.dv-float.on-left .dv-peek { right: auto; left: 74px; }
+.dv-float.on-left .dv-fab::after { right: auto; left: calc(100% + 10px); }
 .dv-fab:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
 .dv-fab.react { animation: dvReact .6s ease-out both; }
 .dv-fab::after { content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); padding: 6px 10px; background: #17202b; color: #eef2f6; font-size: 12.5px; white-space: nowrap; border: 1px solid #4a5a70; opacity: 0; pointer-events: none; transition: opacity .15s; }
@@ -1031,7 +1037,7 @@ button.brand:hover .brand-text b { color: #8fd0ff; }
 .dv-peek p { margin: 0; font-size: 13px; line-height: 1.4; }
 .dv-peek button { flex: none; border: 0; background: none; color: #7a6248; font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
 .dv-scrim { display: none; }
-.dv-panel { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(340px, calc(100vw - 36px)); max-height: calc(100vh - 110px); border: 1px solid #4a5a70; border-top: 3px solid #b9844a; background: #243041; color: #e7ebf0; box-shadow: 0 16px 40px rgb(0 0 0 / .5); transform-origin: bottom right; animation: dvOpen .22s cubic-bezier(.2, .8, .2, 1) both; }
+.dv-panel { position: fixed; right: 18px; bottom: 18px; z-index: 37; display: flex; flex-direction: column; width: min(340px, calc(100vw - 36px)); max-height: calc(100vh - 110px); border: 1px solid #4a5a70; border-top: 3px solid #b9844a; background: #243041; color: #e7ebf0; box-shadow: 0 16px 40px rgb(0 0 0 / .5); transform-origin: bottom right; animation: dvOpen .22s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes dvOpen { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 .dv-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-bottom: 1px solid #3a4a60; }
 .dv-head div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -1057,12 +1063,11 @@ button.brand:hover .brand-text b { color: #8fd0ff; }
 .right .tab-body.show { padding-bottom: 96px; }
 @media (max-width: 1100px) { .dv { right: 12px; bottom: 12px; } }
 @media (max-width: 760px), (max-width: 950px) and (max-height: 520px) and (orientation: landscape) {
-  .dv { right: 10px; bottom: calc(var(--mnav-h, 58px) + 10px); z-index: 30; }
-  .dv .dv-avatar { width: 52px !important; height: 52px !important; }
+  .dv-float { right: 10px; bottom: calc(var(--mnav-h, 58px) + 10px); z-index: 30; }
+  .dv-float .dv-avatar { width: 52px !important; height: 52px !important; }
   .dv-fab::after { display: none; }
-  .dv.is-open { position: static; }
   .dv-scrim { display: block; position: fixed; inset: 0; z-index: 54; background: rgb(8 12 18 / .5); animation: dvPose .2s ease-out both; }
-  .dv-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; width: auto; max-height: min(78vh, 560px); padding-bottom: env(safe-area-inset-bottom, 0px); border-left: 0; border-right: 0; transform-origin: bottom center; animation: dvSheet .25s cubic-bezier(.2, .8, .2, 1) both; }
+  .dv-panel { position: fixed; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; z-index: 55; width: auto; max-height: min(78vh, 560px) !important; padding-bottom: env(safe-area-inset-bottom, 0px); border-left: 0; border-right: 0; transform-origin: bottom center; animation: dvSheet .25s cubic-bezier(.2, .8, .2, 1) both; }
   .dv-panel .dv-head::before { content: ""; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px; background: #4a5a70; }
   .dv-head { position: relative; padding-top: 14px; }
   .dv-quick button { padding: 9px 12px; }
@@ -1128,9 +1133,13 @@ button.brand:hover .brand-text b { color: #8fd0ff; }
   .left, .right { padding-bottom: 110px !important; }
   .ctx { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
   /* Don Viruta: avatar más chico y panel lateral en vez de hoja inferior */
-  .dv .dv-avatar { width: 44px !important; height: 44px !important; }
-  .dv { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--mnav-h, 46px) + 8px); }
-  .dv-panel { top: 44px; left: auto; width: min(360px, 56vw); max-height: none; border-left: 1px solid #4a5a70; border-top: 3px solid #b9844a; animation: dvSide .22s cubic-bezier(.2, .8, .2, 1) both; padding-right: env(safe-area-inset-right, 0px); }
+  .dv-float .dv-avatar { width: 44px !important; height: 44px !important; }
+  .dv-float { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--mnav-h, 46px) + 8px); }
+  .dv-docked .dv-avatar { width: 34px !important; height: 34px !important; }
+  .dv-say { padding: 4px 8px; }
+  .dv-say p { font-size: 11.5px; }
+  .notices { max-height: 56px; }
+  .dv-panel { top: 44px !important; left: auto !important; width: min(360px, 56vw); max-height: none !important; border-left: 1px solid #4a5a70; border-top: 3px solid #b9844a; animation: dvSide .22s cubic-bezier(.2, .8, .2, 1) both; padding-right: env(safe-area-inset-right, 0px); }
   .dv-panel .dv-head::before { display: none; }
   .dv-head { padding-top: 8px; }
   .dv-pose { width: 54px; }
@@ -1156,3 +1165,19 @@ button.brand:hover .brand-text b { color: #8fd0ff; }
   .explode { padding: 2px 5px; }
   .explode input { width: 46px; }
 }
+
+/* ---------- Don Viruta en su lugar: bajo el visor, diciendo las notas del mueble ---------- */
+.dv-docked { display: flex; align-items: center; gap: 12px; padding: 2px 2px 4px; animation: dvFade .3s ease-out both; }
+.dv-docked .dv-fab { box-shadow: 0 3px 8px rgb(0 0 0 / .25); }
+.dv-docked .dv-fab::after { display: none; }
+.dv-say { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #f6f1e7; color: #2a2016; border: 1px solid #c9b48e; font-size: 12.5px; line-height: 1.4; }
+.dv-say::before { content: ""; position: absolute; left: -8px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right: 8px solid #c9b48e; border-left: 0; }
+.dv-say::after { content: ""; position: absolute; left: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right: 7px solid #f6f1e7; border-left: 0; }
+.dv-say.news { border-color: #b9844a; background: #fff3d9; }
+.dv-say.news::after { border-right-color: #fff3d9; }
+.dv-say p { flex: 1; min-width: 0; margin: 0; animation: dvFade .25s ease-out both; }
+.dv-pager { flex: none; display: inline-flex; align-items: center; gap: 2px; color: #7a6248; }
+.dv-pager button { width: 24px; height: 24px; border: 1px solid #c9b48e; background: #fffaf0; color: #5b4630; font-size: 15px; line-height: 1; cursor: pointer; }
+.dv-pager button:hover, .dv-pager button:focus-visible { border-color: #b9844a; background: #fff; }
+.dv-pager small { min-width: 26px; text-align: center; font-size: 11px; }
+@media (max-width: 760px) and (orientation: portrait) { .dv-docked .dv-avatar { width: 40px !important; height: 40px !important; } .dv-say { font-size: 12px; padding: 6px 8px; } .notices { max-height: none; } }

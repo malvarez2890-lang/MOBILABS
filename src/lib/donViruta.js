@@ -71,3 +71,8 @@ export const oficioTip = () => { const [pose, text] = pick(OFICIO); return { pos
 const KEY = 'mobilabs.viruta.open';
 export const loadOpen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 export const saveOpen = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
+
+// dónde dejó el usuario el avatar (null = en su lugar, bajo el visor)
+const POS = 'mobilabs.viruta.pos';
+export const loadPos = () => { try { const v = JSON.parse(localStorage.getItem(POS) || 'null'); return v && Number.isFinite(v.fx) && Number.isFinite(v.fy) ? v : null; } catch { return null; } };
+export const savePos = (v) => { try { if (v) localStorage.setItem(POS, JSON.stringify(v)); else localStorage.removeItem(POS); } catch { /* sin almacenamiento */ } };

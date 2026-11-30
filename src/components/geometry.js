@@ -91,6 +91,22 @@ export function fixtureGeometry(f) {
   const [sx, sy, sz] = f.size.map((v) => v / 10);
   if (f.kind === 'cushion') return { geo: new THREE.BoxGeometry(sx, sy, sz), color: f.color || '#3b3f45', metal: 0 };
   if (f.kind === 'productLeg') return { geo: partGeometry({ size: f.size, shape: f.shape, taper: f.taper }), color: '#b98a55', metal: 0 };
+  if (f.kind === 'wall') return { geo: new THREE.BoxGeometry(sx, sy, sz), color: '#f3efe8', metal: 0, opacity: 0.4 };
+  if (f.kind === 'vise') { // prensa de banco: base, cuerpo fijo, mordaza móvil, tornillo y manilla
+    const box = (w, h, d, x, y, z) => { const b = new THREE.BoxGeometry(w, h, d); b.translate(x, y, z); return b; };
+    const y0 = -sy / 2;
+    const zf = sz / 2;
+    const parts = [
+      box(sx * 0.8, 1.2, sz * 0.55, 0, y0 + 0.6, -sz * 0.18), // base atornillada
+      box(sx * 0.55, sy * 0.55, sz * 0.32, 0, y0 + 1.2 + sy * 0.275, -sz * 0.1), // cuerpo fijo
+      box(sx, sy * 0.28, 1.6, 0, y0 + sy * 0.62, zf - sz * 0.32), // mordaza fija
+      box(sx, sy * 0.28, 1.6, 0, y0 + sy * 0.62, zf - 2.6), // mordaza móvil
+      box(sx * 0.4, sy * 0.3, sz * 0.26, 0, y0 + sy * 0.4, zf - sz * 0.17), // carro
+    ];
+    const screw = cyl(0.9, sz * 0.45, 16); screw.rotateX(Math.PI / 2); screw.translate(0, y0 + sy * 0.42, zf - sz * 0.12);
+    const bar = cyl(0.5, sx * 0.9, 12); bar.rotateZ(Math.PI / 2); bar.translate(0, y0 + sy * 0.42, zf + 0.6);
+    return { geo: mergeGeometries([...parts, screw, bar], false), color: '#3d5a73', metal: 0.55 };
+  }
   if (f.kind === 'metalLeg') return { geo: new THREE.BoxGeometry(sx, sy, sz), color: '#2f3237', metal: 0.6 };
 
   if (f.kind === 'caster') {
