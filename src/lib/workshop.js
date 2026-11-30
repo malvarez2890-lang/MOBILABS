@@ -115,31 +115,29 @@ export function buildEstanteTaller(v) {
   const P = 45; // parante: 45 en x, 95 en z
   const R = 95; // alto del travesaño
   const limit = SHEETS[mat].maxSpan * 1.05; // las repisas apoyan en travesaños por delante y por detrás
-  const nb = Math.max(1, Math.ceil((W - P) / (limit + P)));
-  const bay = (W - P * (nb + 1)) / nb;
-  const cols = Array.from({ length: nb + 1 }, (_, k) => k * (bay + P));
+  const nb = Math.max(1, Math.ceil((W - 90 - P) / (limit + P)));
+  const bay = (W - 90 - P * (nb + 1)) / nb;
+  const cols = Array.from({ length: nb + 1 }, (_, k) => P + k * (bay + P)); // los parantes quedan por dentro: 45 mm de travesaño a cada lado
   const y0 = (v.altoPrimer ?? 10) * 10;
   const yTop = H - t - R;
   const levels = Array.from({ length: n }, (_, i) => (n === 1 ? yTop : y0 + ((yTop - y0) * i) / (n - 1)));
   for (const x of cols) {
-    p.L('Parante', 'pino45x95', 'y', H, x, 0, 0, 'x');
-    p.L('Parante', 'pino45x95', 'y', H, x, 0, D - 95, 'x');
+    p.L('Parante', 'pino45x95', 'y', H, x, 0, 45, 'x');
+    p.L('Parante', 'pino45x95', 'y', H, x, 0, D - 140, 'x');
   }
   for (const y of levels) {
-    for (const x of cols) p.L('Travesaño lateral', 'pino45x95', 'z', D - 190, x, y, 95);
-    for (let b = 0; b < nb; b++) {
-      const x = cols[b] + P;
-      p.L('Travesaño', 'pino45x95', 'x', bay, x, y, 0);
-      p.L('Travesaño', 'pino45x95', 'x', bay, x, y, D - 45);
-      p.H('Repisa', mat, x, y + R, 0, bay, D, 'f');
-    }
+    // travesaños largos por FUERA de los parantes, de punta a punta: atan todos los parantes y dan la rigidez
+    p.L('Travesaño largo', 'pino45x95', 'x', W, 0, y, 0);
+    p.L('Travesaño largo', 'pino45x95', 'x', W, 0, y, D - 45);
+    // laterales: por fuera de los parantes de las puntas
+    for (const x of [0, W - 45]) p.L('Travesaño lateral', 'pino45x95', 'z', D - 90, x, y, 45);
+    for (let b = 0; b < nb; b++) p.H('Repisa', mat, cols[b] + P, y + R, 0, bay, D, 'f'); // apoyada sobre los travesaños largos
   }
-  const rails = levels.length * nb * 2;
-  p.hardware('Escuadra metálica 40 mm', rails * 2, 'Una en cada extremo de los travesaños, por dentro');
-  p.hardware('Tornillo para madera 5×80 mm', rails * 2 + levels.length * cols.length * 2, 'Travesaños a los parantes (con cola)');
-  p.hardware('Tornillo para madera 4×30 mm', rails * 2 + levels.length * nb * 4, 'Escuadras y repisas a los travesaños');
+  const joints = levels.length * (cols.length * 2 + 4);
+  p.hardware('Tornillo para madera 6×100 mm', joints * 2, 'Travesaños al costado de los parantes, 2 por unión (con cola)');
+  p.hardware('Tornillo para madera 4×30 mm', levels.length * nb * 6, 'Repisas a los travesaños largos');
   p.hardware('Kit anti-vuelco', nb + 1, 'Un parante de cada columna a la muralla');
-  p.tip(`${nb} tramo${nb > 1 ? 's' : ''} de ${cm(bay)} cm: cada repisa apoya en un travesaño adelante y otro atrás, así aguanta peso de taller sin pandearse.`);
+  p.tip(`${nb} tramo${nb > 1 ? 's' : ''} de ${cm(bay)} cm: los travesaños de adelante y atrás son de una sola pieza de punta a punta y van por fuera de los parantes, atornillados a cada uno: así la estantería no se deforma. Las repisas se apoyan encima.`);
   p.tip('Pino cepillado 2×4": lija los cantos, y si el taller es húmedo dale una mano de sellador antes de armar.');
   return p.result();
 }

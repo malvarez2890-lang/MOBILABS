@@ -61,20 +61,23 @@ function escalera(p, v) {
     p.L('Pilar trasero', 'pino41', 'y', H, x, 0, 0);
     p._push({ name: 'Pilar delantero inclinado', mat: 'pino41', kind: 'linear', min: [x, 0, Dt - wz], size: [P, H, span], cut: { l: Math.round(L * 10) / 10 }, edges: [], skew: { wz, dir: -1 } });
   }
-  // amarras traseras entre los dos costados (arriba y abajo)
-  p.L('Amarra trasera', 'pino19x90', 'x', W - 2 * P, P, H - 90, 0);
-  p.L('Amarra trasera', 'pino19x90', 'x', W - 2 * P, P, 40, 0);
+  // amarras traseras de lado a lado, por detrás de los pilares (atornilladas a los dos: no a tope)
+  p.L('Amarra trasera', 'pino19x90', 'x', W, 0, H - 90, -T);
+  p.L('Amarra trasera', 'pino19x90', 'x', W, 0, 40, -T);
   const yLo = 40 + 90 + 42 + 40; // sobre la amarra de abajo
   const yHi = H - 90 - 42 - 60; // bajo la amarra de arriba (con el borde)
   const n = fitLevels(p, v.niveles || 4, yHi - yLo, H, 'bandejas');
   let screws = 0;
   for (let i = 0; i < n; i++) {
     const ys = yLo + ((yHi - yLo) * i) / (n - 1);
-    const zf = front(ys) - wz - 4; // por detrás del pilar inclinado
-    const r = tray(p, { x0: P, x1: W - P, ys, z0: T + 2, z1: zf, railZ0: 0 });
+    // el travesaño va por dentro de los dos pilares, del de atrás hasta la cara delantera del inclinado (se atornilla a ambos)
+    const railEnd = front(ys - 42) - 2;
+    const zf = front(ys + 42) - 2; // el borde delantero no sobresale del pilar
+    const r = tray(p, { x0: P, x1: W - P, ys, z0: 0, z1: zf, railZ0: 0, railZ1: railEnd });
     screws += r.slats * 4 + 8;
   }
   p.tip(`Pilares delanteros inclinados ${Math.round((a * 180) / Math.PI)}°: córtalos en ángulo arriba y abajo para que apoyen planos. Cada bandeja es más angosta que la de abajo (de ${cm(D)} a ${cm(Dt)} cm de fondo), así la luz llega a todas las plantas.`);
+  p.tip('Los travesaños de cada bandeja van por dentro de los pilares, desde el de atrás hasta la cara delantera del inclinado: córtales la punta en el mismo ángulo y atorníllalos a los dos pilares (2 tornillos por lado). Así cada bandeja amarra el costado y el mueble queda rígido.');
   p.tip('Las tablillas van con 8 mm de separación: el agua escurre y no se pudre la madera.');
   return screws;
 }
@@ -112,17 +115,19 @@ function divisor(p, v) {
     p.L('Pilar', 'pino41', 'y', H, x, 0, 0);
     p.L('Pilar', 'pino41', 'y', H, x, 0, D - P);
   }
-  // amarras arriba y abajo en cada columna (adelante y atrás)
-  for (let c = 0; c < cols; c++) {
-    const x = xs[c] + P;
-    for (const z of [0, D - T]) {
-      p.L('Amarra', 'pino19x42', 'x', bay, x, H - 42, z);
-      p.L('Amarra', 'pino19x42', 'x', bay, x, 60, z);
+  // amarras largas, por dentro de las dos filas de pilares, atornilladas a cada pilar (arriba y abajo).
+  // Si el divisor es más largo que un listón (3,2 m), la amarra se empalma sobre un pilar del medio.
+  const cuts = W <= 3150 ? [0, W] : [0, xs[Math.round(cols / 2)] + P / 2, W];
+  for (let k = 0; k < cuts.length - 1; k++) {
+    for (const z of [P, D - P - T]) {
+      p.L('Amarra', 'pino19x90', 'x', cuts[k + 1] - cuts[k], cuts[k], H - 90, z);
+      p.L('Amarra', 'pino19x90', 'x', cuts[k + 1] - cuts[k], cuts[k], 60, z);
     }
   }
+  if (cuts.length > 2) p.tip(`Mide ${cm(W)} cm: las amarras se hacen de dos tramos que se empalman justo sobre un pilar del medio.`);
   const boxH = 90; // borde de la jardinera
-  const yLo = 60 + 42 + 42 + 30;
-  const yHi = H - 42 - boxH - 40;
+  const yLo = 60 + 90 + 42 + 30;
+  const yHi = H - 90 - boxH - 40;
   const want = Math.max(1, v.jardineras || 4);
   const fit = Math.max(1, Math.floor((yHi - yLo) / (boxH + 42 + 30) + 0.5)); // cuántas caben sin tocarse (con el desfase entre columnas)
   const per = Math.min(want, fit);
@@ -140,6 +145,7 @@ function divisor(p, v) {
       boxes++;
     }
   }
+  p.tip('Las amarras de arriba y abajo van de punta a punta por dentro de los pilares, atornilladas a cada uno: eso es lo que le da rigidez al divisor. Las jardineras también se atornillan a los pilares por sus travesaños.');
   p.tip(`${boxes} jardineras de ${cm(bay)} × ${cm(D)} cm, a distintas alturas: así las plantas colgantes no tapan a las de abajo.`);
   p.tip(`Divisor de ${cm(W)} × ${cm(H)} cm: fíjalo arriba al cielo o a una muralla, o atornilla una base ancha. Alto y angosto, con tierra mojada, no se sostiene solo.`);
   p.hardware('Escuadra metálica 40 mm', (cols + 1) * 2, 'Pilares al cielo o a la muralla');
