@@ -22,9 +22,29 @@ function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = 
   // inset: los bordes quedan por DENTRO de la línea de pilares (no a tope entre ellos); los travesaños sí llegan hasta los pilares
   const sz0 = z0 + inset + T + 2;
   const sz1 = z1 - inset - T - 2;
-  const k = Math.max(1, Math.floor((sz1 - sz0 + 8) / (SLAT + 8)));
-  const gap = k > 1 ? (sz1 - sz0 - k * SLAT) / (k - 1) : 0;
-  for (let i = 0; i < k; i++) p.L(`Tablilla de ${name.toLowerCase()}`, 'pino19x90', 'x', x1 - x0, x0, ys, sz0 + i * (SLAT + gap), 'y');
+  // tablillas: se busca la combinación de 1×4" (90) y 1×2" (42) que deje la separación más cercana a 8 mm (entre 5 y 14),
+  // para que todas queden parejas y no sobre un hueco grande
+  const span = sz1 - sz0;
+  let best = null;
+  for (let n90 = 0; n90 <= 14; n90++) {
+    for (let n42 = 0; n42 <= 2; n42++) {
+      const n = n90 + n42;
+      if (n < 1) continue;
+      const gap = n > 1 ? (span - n90 * SLAT - n42 * 42) / (n - 1) : 0;
+      if (n > 1 && (gap < 5 || gap > 14)) continue;
+      if (n === 1 && span - n90 * SLAT - n42 * 42 < -0.5) continue;
+      const score = Math.abs(gap - 8) + n * 0.01 + n42 * 0.5;
+      if (!best || score < best.score) best = { n90, n42, gap, score };
+    }
+  }
+  if (!best) { const n = Math.max(1, Math.floor((span + 8) / (SLAT + 8))); best = { n90: n, n42: 0, gap: n > 1 ? (span - n * SLAT) / (n - 1) : 0 }; }
+  const widths = [...Array(best.n42).fill(42), ...Array(best.n90).fill(SLAT)];
+  let zc = sz0;
+  const k = widths.length;
+  widths.forEach((w) => {
+    p.L(`Tablilla de ${name.toLowerCase()}`, w === 42 ? 'pino19x42' : 'pino19x90', 'x', x1 - x0, x0, ys, zc, 'y');
+    zc += w + best.gap;
+  });
   p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z0 + inset);
   p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z1 - inset - T);
   return { slats: k, rimW };
@@ -79,7 +99,7 @@ function escalera(p, v) {
   }
   p.tip(`Pilares delanteros inclinados ${Math.round((a * 180) / Math.PI)}°: córtalos en ángulo arriba y abajo para que apoyen planos. Cada bandeja es más angosta que la de abajo (de ${cm(D)} a ${cm(Dt)} cm de fondo), así la luz llega a todas las plantas.`);
   p.tip('Los travesaños de cada bandeja van por dentro de los pilares, desde el de atrás hasta la cara delantera del inclinado: córtales la punta en el mismo ángulo y atorníllalos a los dos pilares (2 tornillos por lado). Así cada bandeja amarra el costado y el mueble queda rígido.');
-  p.tip('Las tablillas van con 8 mm de separación: el agua escurre y no se pudre la madera.');
+  p.tip('Las tablillas van con unas 8 mm de separación (parejas entre 5 y 14 mm): el agua escurre y no se pudre la madera. Si el fondo no calza justo con tablillas de 1×4", se usa una de 1×2" para que no queden huecos grandes.');
   return screws;
 }
 
