@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FURNITURE } from '../lib/types.js';
 import { interpret } from '../lib/intent.js';
 import { api, fmtDate } from '../lib/account.js';
@@ -21,12 +21,16 @@ export default function Home({ leaving, user, local, onContinueLocal, onOpenClou
   }, [user]);
   const typeName = (id) => FURNITURE.find((f) => f.id === id)?.name || id;
   const first = (user?.name || '').split(' ')[0];
-  // Don Viruta: un mensaje por visita, según lo que hace el usuario (espera a tener sus diseños, si hay cuenta)
-  const [msg, setMsg] = useState(null);
+  // Don Viruta: un mensaje por visita, según lo que hace el usuario. Aparece al tiro (sin esperar a la nube) y,
+  // si había cuenta, se ajusta una sola vez cuando llegan sus diseños.
+  const typeNames = useMemo(() => Object.fromEntries(FURNITURE.map((f) => [f.id, f.name])), []);
+  const makeMsg = (ds) => homeMessage({ name: user?.name, user, local: local && { typeName: typeName(local.typeId), dims: local.dims, custom: local.custom }, designs: ds || [], typeNames });
+  const [msg, setMsg] = useState(() => makeMsg([]));
+  const refined = useRef(false);
   useEffect(() => {
-    if (user && designs === null) return;
-    const typeNames = Object.fromEntries(FURNITURE.map((f) => [f.id, f.name]));
-    setMsg(homeMessage({ name: user?.name, user, local: local && { typeName: typeName(local.typeId), dims: local.dims, custom: local.custom }, designs: designs || [], typeNames }));
+    if (!user || designs === null || refined.current) return;
+    refined.current = true;
+    if (designs.length) setMsg(makeMsg(designs));
   }, [user, designs]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`home ${leaving ? 'leaving' : ''}`} role="region" aria-label="Inicio">

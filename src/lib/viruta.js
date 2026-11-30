@@ -6,6 +6,11 @@
 // dejar el archivo en esa carpeta: el nombre del archivo es el nombre de la pose (ej.: brazos-cruzados.webp).
 const FILES = import.meta.glob('../assets/viruta/*.{webp,png}', { eager: true, import: 'default' });
 export const POSES = Object.fromEntries(Object.entries(FILES).map(([f, url]) => [f.split('/').pop().replace(/\.(webp|png)$/, ''), url]));
+/** Carga de antemano todas las poses (para que al volver al inicio aparezcan al instante). */
+export function preloadPoses() {
+  if (typeof Image === 'undefined') return;
+  for (const url of Object.values(POSES)) { const i = new Image(); i.decoding = 'async'; i.src = url; }
+}
 export { default as AVATAR } from '../assets/viruta-avatar.webp';
 /** URL de la primera pose que exista de la lista (si ninguna existe todavía, la pose original: saludando). */
 export const poseUrl = (...names) => POSES[names.flat().find((n) => POSES[n])] || POSES.saluda;

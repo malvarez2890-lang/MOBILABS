@@ -17,6 +17,7 @@ import { ask, notify } from './lib/ui.js';
 import Home from './components/Home.jsx';
 import { DonVirutaAssistant } from './components/DonViruta.jsx';
 import { virutaEmit } from './lib/donViruta.js';
+import { preloadPoses } from './lib/viruta.js';
 import ExportMenu from './components/ExportMenu.jsx';
 import { AuthDialog, ResetDialog, DesignsDialog, AdminDialog, AccountButton, ProfileDialog, SaveDialog } from './components/Account.jsx';
 import { api, getToken, setToken } from './lib/account.js';
@@ -513,6 +514,7 @@ export default function App() {
   ];
   const warns = notes.filter((n) => n.level === 'warn');
   const [dockEl, setDockEl] = useState(null);
+  useEffect(() => { const id = setTimeout(preloadPoses, 1500); return () => clearTimeout(id); }, []); // poses de Don Viruta listas para el inicio
   const tips = notes.filter((n) => n.level === 'info');
 
   // Don Viruta: reacciona a las alertas reales del modelo (con pausa, para no saltar mientras se arrastra un control)
