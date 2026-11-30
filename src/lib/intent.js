@@ -6,6 +6,7 @@ import { FURNITURE } from './types.js';
  */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const TYPES = [
+  ['plantas', /planta|plantero|macetero|jardinera|maceta|huerto vertical|jardin vertical|escalera (de|para) (plantas|repisas)|estante escalera/],
   ['bancoTrabajo', /banco de trabajo|mesa de trabajo|meson de trabajo|banco de carpinter|workbench|banco para (cortar|armar|serruchar)/],
   ['mural', /panel de herramientas|tablero de herramientas|organizador de herramientas|herramientas en (la )?(pared|muralla)|liston(es)? frances|mural|gabinete (mural|colgante)|repisas? (mural|colgante)/],
   ['estanteTaller', /estanteria de (taller|bodega)|estante de (taller|bodega)|taller|cuarto de herramientas|bodega de herramientas/],

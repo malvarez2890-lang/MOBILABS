@@ -9,6 +9,7 @@ import { drawerUnit } from './drawers.js';
 import { credenza } from './credenza.js';
 import { buildBanca, buildMesaCentroListones, buildSofa } from './outdoor.js';
 import { buildMural, buildEstanteTaller, buildBancoTrabajo } from './workshop.js';
+import { buildPlantas } from './plants.js';
 
 // ---------- helpers para declarar parámetros (valores en cm salvo que se indique) ----------
 const num = (key, label, def, min, max, step = 1, unit = 'cm', extra = {}) => ({ type: 'num', key, label, def, min, max, step, unit, ...extra });
@@ -964,6 +965,29 @@ export const FURNITURE = [
       { name: 'Compacto 120 cm', values: { ancho: 120, fondo: 60 } },
     ],
     build(v) { return buildBancoTrabajo(v); },
+  },
+  // ---------------------------------------------------------------- ESTANTE PARA PLANTAS
+  {
+    id: 'plantas', name: 'Estante para plantas', desc: 'De pino cepillado: escalera con bandejas, repisero de tablillas o divisor con jardineras',
+    params: [
+      sel('modelo', 'Modelo', 'escalera', [['escalera', 'Escalera con bandejas'], ['clasico', 'Repisero de tablillas'], ['divisor', 'Divisor con jardineras']], { section: 'Medidas' }),
+      num('ancho', 'Ancho', 70, 40, 140, 1, 'cm', { visibleIf: (v) => v.modelo !== 'divisor' }),
+      num('columnas', 'Columnas', 3, 2, 6, 1, 'u', { visibleIf: (v) => v.modelo === 'divisor' }),
+      num('anchoColumna', 'Ancho de cada columna', 45, 30, 70, 1, 'cm', { visibleIf: (v) => v.modelo === 'divisor' }),
+      num('alto', 'Alto', 150, 80, 240),
+      num('fondo', 'Fondo', 40, 28, 60),
+      num('fondoArriba', 'Fondo de la bandeja de arriba', 22, 22, 35, 1, 'cm', { visibleIf: (v) => v.modelo === 'escalera' }),
+      num('niveles', 'Bandejas / repisas', 4, 2, 7, 1, 'u', { section: 'Estructura', visibleIf: (v) => v.modelo !== 'divisor' }),
+      num('jardineras', 'Jardineras por columna', 4, 1, 7, 1, 'u', { section: 'Estructura', visibleIf: (v) => v.modelo === 'divisor' }),
+      bool('exterior', 'Va en terraza (protector exterior)', true),
+    ],
+    presets: [
+      { name: 'Escalera de 4 bandejas', values: {} },
+      { name: 'Escalera alta y angosta', values: { ancho: 50, alto: 170, niveles: 5, fondo: 45 } },
+      { name: 'Repisero de 5 repisas', values: { modelo: 'clasico', ancho: 80, alto: 140, fondo: 30, niveles: 5, exterior: false } },
+      { name: 'Divisor con jardineras', values: { modelo: 'divisor', columnas: 4, anchoColumna: 45, alto: 220, fondo: 30, jardineras: 5, exterior: false } },
+    ],
+    build(v) { return buildPlantas(v); },
   },
 ];
 
