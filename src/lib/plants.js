@@ -15,17 +15,18 @@ const T = 19; // espesor de tablas 1×
  * para que escurra el agua, y un borde adelante y atrás para que no se caigan los maceteros.
  * x0/x1: caras interiores de los pilares; ys: cara de abajo de las tablillas; z0/z1: fondo útil.
  */
-function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = z1, name = 'Bandeja' }) {
+function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = z1, name = 'Bandeja', inset = 0 }) {
   const rimW = rim === 'pino19x90' ? 90 : 42;
   p.L('Travesaño de bandeja', 'pino19x42', 'z', railZ1 - railZ0, x0, ys - 42, railZ0, 'x');
   p.L('Travesaño de bandeja', 'pino19x42', 'z', railZ1 - railZ0, x1 - T, ys - 42, railZ0, 'x');
-  const sz0 = z0 + T + 2;
-  const sz1 = z1 - T - 2;
+  // inset: los bordes quedan por DENTRO de la línea de pilares (no a tope entre ellos); los travesaños sí llegan hasta los pilares
+  const sz0 = z0 + inset + T + 2;
+  const sz1 = z1 - inset - T - 2;
   const k = Math.max(1, Math.floor((sz1 - sz0 + 8) / (SLAT + 8)));
   const gap = k > 1 ? (sz1 - sz0 - k * SLAT) / (k - 1) : 0;
   for (let i = 0; i < k; i++) p.L(`Tablilla de ${name.toLowerCase()}`, 'pino19x90', 'x', x1 - x0, x0, ys, sz0 + i * (SLAT + gap), 'y');
-  p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z0);
-  p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z1 - T);
+  p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z0 + inset);
+  p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z1 - inset - T);
   return { slats: k, rimW };
 }
 
@@ -94,7 +95,7 @@ function clasico(p, v) {
   let screws = 0;
   for (let i = 0; i < n; i++) {
     const ys = yLo + ((yHi - yLo) * i) / (n - 1);
-    const r = tray(p, { x0: P, x1: W - P, ys, z0: 0, z1: D, rim: 'pino19x42' });
+    const r = tray(p, { x0: P, x1: W - P, ys, z0: 0, z1: D, rim: 'pino19x42', inset: P });
     screws += r.slats * 4 + 8;
   }
   if (W > 1000) p.tip('Repisas de más de 1 m: si van a llevar maceteros grandes, agrega un travesaño al centro bajo las tablillas.');
@@ -125,7 +126,7 @@ function divisor(p, v) {
     }
   }
   if (cuts.length > 2) p.tip(`Mide ${cm(W)} cm: las amarras se hacen de dos tramos que se empalman justo sobre un pilar del medio.`);
-  const boxH = 90; // borde de la jardinera
+  const boxH = 42; // borde de la jardinera (1×2")
   const yLo = 60 + 90 + 42 + 30;
   const yHi = H - 90 - boxH - 40;
   const want = Math.max(1, v.jardineras || 4);
@@ -140,7 +141,7 @@ function divisor(p, v) {
     for (let k = 0; k < per; k++) {
       const ys = per > 1 ? yLo + off + k * step : (yLo + yHi) / 2;
       if (ys > yHi + 0.5) continue;
-      const r = tray(p, { x0: xs[c] + P, x1: xs[c + 1], ys, z0: 0, z1: D, rim: 'pino19x90', name: 'Jardinera' });
+      const r = tray(p, { x0: xs[c] + P, x1: xs[c + 1], ys, z0: 0, z1: D, rim: 'pino19x42', name: 'Jardinera', inset: P });
       screws += r.slats * 4 + 8;
       boxes++;
     }

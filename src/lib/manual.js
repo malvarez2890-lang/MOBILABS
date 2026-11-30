@@ -176,12 +176,12 @@ export function buildManual(model, plans, shop) {
     asm.push(stBy(`Une las dos filas con los travesaños ${refAll(/^Travesaño de bandeja$/)} de las jardineras, de abajo hacia arriba: marca cada altura en los pilares (están a distinta altura en columnas vecinas, mira el modelo 3D). Cada jardinera lleva dos travesaños, uno en cada pilar lateral, atornillados por dentro de la fila de adelante y de la de atrás.`, nm(/^Travesaño de bandeja$/)));
     asm.push(`Pon el divisor de pie (entre dos personas) y mide las diagonales de cada columna: deben ser iguales. Escuádralo antes de poner las tablillas.`);
     asm.push(stBy(`Coloca las tablillas ${refAll(/^Tablilla/)} de cada jardinera con 8 mm entre una y otra, para que escurra el agua, y atorníllalas a los travesaños.`, nm(/^Tablilla/)));
-    asm.push(stBy(`Fija los bordes de las jardineras ${refAll(/^Borde/)} adelante y atrás: atornillados a los travesaños y también a los pilares.`, nm(/^Borde/)));
+    asm.push(stBy(`Fija los bordes de las jardineras ${refAll(/^Borde/)}, adelante y atrás, POR DENTRO de la línea de pilares: se apoyan sobre los travesaños de la jardinera y se atornillan a ellos.`, nm(/^Borde/)));
   } else if (plantClassic) {
     asm.push(stBy(`Arma cada costado (son iguales): une el pilar de adelante con el de atrás por medio de los travesaños ${refAll(/^Travesaño de bandeja$/)}, que van POR DENTRO de los dos pilares, a las alturas del plano. Atorníllalos a los dos pilares (2 tornillos por lado, con cola).`, (q) => isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
     asm.push(stBy(`Haz el segundo costado igual y compara los dos: las alturas de las repisas deben coincidir.`, (q) => !isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
     asm.push(stBy(`Une los dos costados poniendo las tablillas de las repisas ${refAll(/^Tablilla/)}, con 8 mm entre una y otra, atornilladas a los travesaños. Con las repisas puestas, mide las diagonales: deben ser iguales.`, nm(/^Tablilla/)));
-    asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada repisa, para que los maceteros no se resbalen.`, nm(/^Borde/)));
+    asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada repisa, por dentro de los pilares, apoyados sobre los travesaños: evitan que los maceteros se resbalen.`, nm(/^Borde/)));
   } else if (chair) {
     asm.push(st(`Arma los dos costados: une cada ${ref('Pata delantera')} con su ${ref('Pata trasera')} mediante los ${ref('Travesaño lateral')} y el ${ref('Faldón lateral')}, con tarugos encolados. Verifica la escuadra con la escuadra de carpintero.`, [/^Pata/, 'Travesaño lateral', 'Faldón lateral']));
     asm.push(st(`Une los dos costados con el ${ref('Faldón')} y el ${ref('Travesaño inferior')}. Mide las diagonales: deben ser iguales.`, ['Faldón', 'Travesaño inferior']));
