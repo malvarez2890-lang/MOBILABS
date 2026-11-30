@@ -66,6 +66,25 @@ export function buildManual(model, plans, shop) {
     if (!hl.length && !fx) return { t: text };
     return { t: text, stage: { show: [...used], hl, fx: fxMode, labels: hl.map((id) => [id, labelOfId.get(id)]).filter((x) => x[1]) } };
   };
+  /** Como st(), pero eligiendo las piezas con una función (p. ej. solo las del lado de adelante). */
+  const stBy = (text, pred, fx) => {
+    const hl = model.parts.filter((q) => pred(q) && !used.has(q.id)).map((q) => q.id);
+    hl.forEach((id) => used.add(id));
+    if (fx) fxMode = fx;
+    if (!hl.length && !fx) return { t: text };
+    return { t: text, stage: { show: [...used], hl, fx: fxMode, labels: hl.map((id) => [id, labelOfId.get(id)]).filter((x) => x[1]) } };
+  };
+  const zMid = (model.bbox.min[2] + model.bbox.max[2]) / 2;
+  const xMid = (model.bbox.min[0] + model.bbox.max[0]) / 2;
+  const isFront = (q) => q.center[2] > zMid;
+  const isLeft = (q) => q.center[0] < xMid;
+  const nm = (re) => (q) => re.test(q.name);
+  const confirmat = !!hw(/confirmat/i);
+  const hasLinear = model.parts.some((q) => q.kind === 'linear');
+  const shelfPine = has('Travesaño largo') && has('Parante');
+  const ladder = has('Pilar delantero inclinado');
+  const plantDivider = has('Pilar') && has('Amarra') && hasRe(/^Tablilla de jardinera/);
+  const plantClassic = has('Pilar') && !plantDivider && hasRe(/^Tablilla de/);
   const S = []; // secciones
   const add = (title, steps) => {
     const list = steps.filter(Boolean).map((x) => (typeof x === 'string' ? { t: x } : x));
@@ -73,16 +92,17 @@ export function buildManual(model, plans, shop) {
   };
 
   // ---- 1. antes de empezar ----
-  const tools = ['taladro/atornillador con brocas de 5, 7 y 8 mm', 'escuadra y huincha de medir', 'lápiz', 'martillo de goma', 'paño y cola fría para madera'];
+  const tools = [confirmat ? 'taladro/atornillador con brocas de 5, 7 y 8 mm' : 'taladro/atornillador con brocas de 3 y 4 mm (piloto) y una de avellanado', 'escuadra y huincha de medir', 'lápiz', 'martillo de goma', 'paño y cola fría para madera'];
   if (doors) tools.push('broca sierra copa de 35 mm (bisagras)');
   if (drawers) tools.push('nivel de burbuja');
   else tools.push('nivel de burbuja');
   if (shop.edging.length) tools.push('plancha doméstica (tapacanto termoadhesivo) y cuchillo');
+  if (hasLinear) tools.push('serrucho o ingletera para cortar los listones, y lija');
   add('Antes de empezar', [
     `Despeja un espacio de unos 2 × 2 m y protege el piso con cartón o una manta. Trabaja sobre una superficie plana.`,
     `Herramientas: ${tools.join(', ')}.`,
     `Revisa las piezas contra el Despiece (${model.parts.length} piezas, ${groups.length} medidas distintas) y marca cada una con su letra con un lápiz suave por el lado que quedará oculto.`,
-    `Revisa la lista de compras: confirmat, tarugos y herrajes deben estar completos antes de partir. Mide el espesor real del tablero: puede variar ±0,5 mm.`,
+    confirmat ? `Revisa la lista de compras: confirmat, tarugos y herrajes deben estar completos antes de partir. Mide el espesor real del tablero: puede variar ±0,5 mm.` : `Revisa la lista de compras: tornillos, escuadras y cola deben estar completos antes de partir.${model.parts.some((q) => q.kind === 'sheet') ? ' Mide el espesor real del tablero: puede variar ±0,5 mm.' : ''}`,
     model.notes.some((n) => n.level === 'warn') ? `Lee las advertencias del diseño en la pestaña Piezas antes de armar: ${model.notes.filter((n) => n.level === 'warn').map((n) => n.text).join(' ')}` : null,
   ]);
 
@@ -91,14 +111,17 @@ export function buildManual(model, plans, shop) {
   if (shop.edging.length) {
     prep.push(`Pega el tapacanto en los cantos marcados del Despiece (columna “Canto”): apoya la tira, pásale la plancha tibia, presiona con un taco y recorta el sobrante con cuchillo; lija suave el borde. Hazlo antes de armar: después no se puede.`);
   }
-  if (woodLegs || frameTable || has('Listón del marco de repisa')) {
+  if (woodLegs || frameTable || hasLinear || has('Listón del marco de repisa')) {
     prep.push(`Lija la madera de pino con grano 120 y luego 180, sigue la dirección de la veta, y redondea las aristas. Aplica sellador y barniz antes de armar las partes que quedarán ocultas (después es más difícil).`);
   }
   if (model.veneer) {
     prep.push(`Enchapa el MDF con la chapa de ${model.veneer.name.toLowerCase()} antes de armar: corta la chapa unos 2 cm más grande que la pieza, aplica una capa fina de cola fría con esponja o brocha de pelo fino en el MDF y en la chapa, y déjala secar hasta que no manche al tacto (15–20 min).`);
     prep.push(`Pon la chapa sobre la pieza y pasa la plancha caliente (sin vapor, temperatura media) de centro a bordes: el calor reactiva la cola y la pega. Recorta el sobrante con cuchillo cartonero, pega el tapacanto de chapa en los cantos de la misma forma, lija suave con grano 180–240 a favor de la veta y aplica barniz o aceite.`);
   }
-  prep.push(`Marca y taladra los agujeros de confirmat: 5 mm en el canto de la pieza (a 50 mm del borde y luego cada ~250 mm) y 7 mm pasante en la cara de la pieza que se une. Haz primero una prueba en un retazo.`);
+  if (hasLinear && !confirmat) prep.push(`Corta los listones al largo del Despiece (columna “Largo”): marca con escuadra, serrucha por fuera de la línea y lija el corte hasta la marca. Todas las piezas con la misma letra deben quedar iguales; compáralas apoyándolas una contra otra.`);
+  if (model.outdoor) prep.push(`Terraza: dale protector con filtro UV (o barniz marino) a todas las piezas, también por las caras y cantos que quedarán ocultos, antes de armar. Una mano antes y otra al terminar.`);
+  if (hasLinear && !confirmat) prep.push(`Taladra agujeros piloto de 3–4 mm en cada unión (a 15 mm del extremo, nunca más cerca) y avellana ligeramente: así el pino no se abre al atornillar.`);
+  if (confirmat) prep.push(`Marca y taladra los agujeros de confirmat: 5 mm en el canto de la pieza (a 50 mm del borde y luego cada ~250 mm) y 7 mm pasante en la cara de la pieza que se une. Haz primero una prueba en un retazo.`);
   if (doors) {
     const nh = hw(/^bisagra/i)?.qty;
     prep.push(`Puertas: abre el taladro de cazoleta de 35 mm a 12 mm del borde de la puerta (profundidad 12 mm; ¡no la atraviese!), con ${nh ? `${nh} bisagras en total` : '2–3 bisagras por puerta'}: a 10 cm de cada extremo${doors ? ' y centrada si lleva tres' : ''}.`);
@@ -130,6 +153,35 @@ export function buildManual(model, plans, shop) {
       asm.push(st(`Atornilla los ${ref('Travesaño trasero')} arriba y abajo. Mide las diagonales: deben ser iguales para que el mueble quede escuadrado.`, ['Travesaño trasero']));
     }
     if (zocalo) asm.push(st(`Fija el ${ref('Zócalo')} retranqueado en el frente y atrás, con tornillos 4×40 mm y escuadras si es necesario. Instala los niveladores.`, ['Zócalo'], 'legs'));
+  } else if (shelfPine) {
+    const T = refAll(/^Travesaño largo$/); const P = refAll(/^Parante$/); const L = refAll(/^Travesaño lateral$/);
+    asm.push(stBy(`Marcos de adelante y de atrás (los dos iguales): apoya los travesaños largos ${T} de ese lado sobre el piso, uno por nivel, y marca en cada parante ${P} la altura de los niveles del plano. Pon los parantes de pie, por DETRÁS de los travesaños largos (los travesaños quedan por fuera, a la vista), alinea cada travesaño con su marca y atorníllalo a cada parante: 2 tornillos por unión, con cola. Que los travesaños corran de punta a punta: ellos son los que dan la rigidez.`, (q) => isFront(q) && /^(Parante|Travesaño largo)$/.test(q.name)));
+    asm.push(stBy(`Haz lo mismo con el marco de atrás. Revisa que los dos marcos queden idénticos: mide la distancia entre parantes y la altura de cada nivel con la huincha.`, (q) => !isFront(q) && /^(Parante|Travesaño largo)$/.test(q.name)));
+    asm.push(stBy(`Une los dos marcos con los travesaños laterales ${L} de las puntas, uno por nivel, por FUERA de los parantes de los extremos. Atorníllalos a los dos marcos y al parante. Ponlo de pie entre dos personas.`, nm(/^Travesaño lateral$/)));
+    asm.push(`Escuadra la estantería: mide las dos diagonales de cada costado y de la fachada; deben dar lo mismo (±2 mm). Si no, empuja en diagonal antes de apretar los tornillos del todo.`);
+    if (shelves) asm.push(stBy(`Apoya las repisas ${refAll(/^Repisa$/)} sobre los travesaños largos, una por tramo y por nivel, y atorníllalas desde arriba a los travesaños (3 tornillos por lado). Quedan encima y no entran entre los parantes: así los travesaños las sostienen en todo su largo.`, nm(/^Repisa$/)));
+  } else if (ladder) {
+    const R = refAll(/^Travesaño de bandeja$/); const PD = refAll(/^Pilar delantero inclinado$/);
+    asm.push(`Antes de cortar: los pilares delanteros ${PD} se cortan en ángulo arriba y abajo (el plano indica el ángulo) para que el de arriba apoye plano en la pared y el de abajo, plano en el piso. Haz el primero, y úsalo de plantilla para el otro.`);
+    asm.push(stBy(`Arma cada costado (son iguales): apoya el pilar trasero ${refAll(/^Pilar trasero$/)} y el delantero inclinado ${PD} sobre el piso, y marca la altura de cada bandeja. Los travesaños de bandeja ${R} van POR DENTRO de los dos pilares, desde el de atrás hasta la cara delantera del inclinado: corta la punta delantera en el mismo ángulo del pilar. Atorníllalos a los dos pilares, 2 tornillos por lado, con cola: cada bandeja amarra el costado y lo hace rígido.`, (q) => isLeft(q) && /^(Pilar trasero|Pilar delantero inclinado|Travesaño de bandeja)$/.test(q.name)));
+    asm.push(stBy(`Haz el segundo costado igual y compáralos uno sobre otro: tienen que coincidir.`, (q) => !isLeft(q) && /^(Pilar trasero|Pilar delantero inclinado|Travesaño de bandeja)$/.test(q.name)));
+    asm.push(stBy(`Une los dos costados con las amarras traseras ${refAll(/^Amarra trasera$/)}: van de lado a lado, por DETRÁS de los pilares traseros, y se atornillan a cada uno. Una arriba y otra abajo; con ellas el mueble no se abre ni se tuerce.`, nm(/^Amarra trasera$/)));
+    asm.push(`Mide las diagonales del frente: deben ser iguales. Pon el mueble de pie y revisa que no cojee; los dos pilares delanteros tienen que apoyar a la vez.`);
+    asm.push(stBy(`Pon las tablillas de cada bandeja ${refAll(/^Tablilla/)} sobre los travesaños, con 8 mm entre una y otra (usa un taco de 8 mm de separador): el agua escurre y la madera no se pudre. Atorníllalas de a 2 tornillos por apoyo.`, nm(/^Tablilla/)));
+    asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada bandeja, atornillados a los travesaños: evitan que los maceteros se resbalen.`, nm(/^Borde/)));
+  } else if (plantDivider) {
+    const PL = refAll(/^Pilar$/); const AM = refAll(/^Amarra$/);
+    asm.push(stBy(`Fila de adelante: acuesta los pilares ${PL} de adelante con la separación del plano (el ancho de cada columna), y atornilla las amarras ${AM} de arriba y de abajo POR DENTRO, de punta a punta, a cada pilar (2 tornillos por unión, con cola). Si la amarra es de dos tramos, empálmalos justo sobre un pilar.`, (q) => isFront(q) && /^(Pilar|Amarra)$/.test(q.name)));
+    asm.push(stBy(`Haz la fila de atrás igual, y compara las dos: la distancia entre pilares y la altura de las amarras deben coincidir.`, (q) => !isFront(q) && /^(Pilar|Amarra)$/.test(q.name)));
+    asm.push(stBy(`Une las dos filas con los travesaños ${refAll(/^Travesaño de bandeja$/)} de las jardineras, de abajo hacia arriba: marca cada altura en los pilares (están a distinta altura en columnas vecinas, mira el modelo 3D). Cada jardinera lleva dos travesaños, uno en cada pilar lateral, atornillados por dentro de la fila de adelante y de la de atrás.`, nm(/^Travesaño de bandeja$/)));
+    asm.push(`Pon el divisor de pie (entre dos personas) y mide las diagonales de cada columna: deben ser iguales. Escuádralo antes de poner las tablillas.`);
+    asm.push(stBy(`Coloca las tablillas ${refAll(/^Tablilla/)} de cada jardinera con 8 mm entre una y otra, para que escurra el agua, y atorníllalas a los travesaños.`, nm(/^Tablilla/)));
+    asm.push(stBy(`Fija los bordes de las jardineras ${refAll(/^Borde/)} adelante y atrás: atornillados a los travesaños y también a los pilares.`, nm(/^Borde/)));
+  } else if (plantClassic) {
+    asm.push(stBy(`Arma cada costado (son iguales): une el pilar de adelante con el de atrás por medio de los travesaños ${refAll(/^Travesaño de bandeja$/)}, que van POR DENTRO de los dos pilares, a las alturas del plano. Atorníllalos a los dos pilares (2 tornillos por lado, con cola).`, (q) => isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
+    asm.push(stBy(`Haz el segundo costado igual y compara los dos: las alturas de las repisas deben coincidir.`, (q) => !isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
+    asm.push(stBy(`Une los dos costados poniendo las tablillas de las repisas ${refAll(/^Tablilla/)}, con 8 mm entre una y otra, atornilladas a los travesaños. Con las repisas puestas, mide las diagonales: deben ser iguales.`, nm(/^Tablilla/)));
+    asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada repisa, para que los maceteros no se resbalen.`, nm(/^Borde/)));
   } else if (chair) {
     asm.push(st(`Arma los dos costados: une cada ${ref('Pata delantera')} con su ${ref('Pata trasera')} mediante los ${ref('Travesaño lateral')} y el ${ref('Faldón lateral')}, con tarugos encolados. Verifica la escuadra con la escuadra de carpintero.`, [/^Pata/, 'Travesaño lateral', 'Faldón lateral']));
     asm.push(st(`Une los dos costados con el ${ref('Faldón')} y el ${ref('Travesaño inferior')}. Mide las diagonales: deben ser iguales.`, ['Faldón', 'Travesaño inferior']));
@@ -196,10 +248,10 @@ export function buildManual(model, plans, shop) {
 
   // ---- 7. cierre ----
   const fin = [
-    { t: `Pon el mueble en su lugar, nivela con un nivel de burbuja y ajusta los niveladores o calza la pata más corta. Revisa que ninguna puerta o cajón roce.`, stage: { show: model.parts.map((q) => q.id), hl: [], fx: 'all', labels: [] } },
+    { t: `Pon el mueble en su lugar, nivela con un nivel de burbuja y ajusta los niveladores o calza la pata más corta.${doors || drawers ? ' Revisa que ninguna puerta o cajón roce.' : ''}`, stage: { show: model.parts.map((q) => q.id), hl: [], fx: 'all', labels: [] } },
     antiTip ? `Fija el mueble a la muralla con el kit anti-vuelco (escuadra + tarugo): es alto y angosto, y es obligatorio si hay niños en casa.` : null,
     productLegs && has('Tapa') && !carcass ? `Prueba la estabilidad empujando suavemente por un costado: si oscila, aprieta las placas o refuerza con otra pata/placa intermedia.` : null,
-    `Limpia el polvo y los restos de cola con un paño húmedo. Las superficies de melamina se limpian con paño suave; evita solventes en los cantos.`,
+    shop.edging.length ? `Limpia el polvo y los restos de cola con un paño húmedo. Las superficies de melamina se limpian con paño suave; evita solventes en los cantos.` : `Limpia el polvo y los restos de cola con un paño húmedo.${model.outdoor ? ' Revisa el protector una vez por temporada.' : ' Pasa un barniz al agua o aceite si va a quedar donde se riega o salpica.'}`,
     `Comprueba una vez más los tornillos tras la primera semana de uso y reapriétalos si hace falta.`,
   ];
   add('Terminación e instalación', fin);
