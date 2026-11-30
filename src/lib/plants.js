@@ -24,27 +24,31 @@ function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = 
   // inset: los bordes quedan por DENTRO de la línea de pilares (no a tope entre ellos); los travesaños sí llegan hasta los pilares
   const sz0 = z0 + inset + T + 2;
   const sz1 = z1 - inset - T - 2;
-  // tablillas: se busca la combinación de 1×4" (90) y 1×2" (42) que deje la separación más cercana a 8 mm (entre 5 y 14),
-  // para que todas queden parejas y no sobre un hueco grande
+  // tablillas: se busca la combinación de 1×4" (90), 1×3" (65) y 1×2" (42) que cubra TODO el fondo con la separación
+  // más cercana a 8 mm (entre 5 y 14), para que queden parejas y nunca sobre un hueco grande hasta los bordes
   const span = sz1 - sz0;
+  const WID = [90, 65, 42];
   let best = null;
-  for (let n90 = 0; n90 <= 14; n90++) {
-    for (let n42 = 0; n42 <= 2; n42++) {
-      const n = n90 + n42;
+  const search = (gmin, gmax) => {
+    for (let a = 0; a <= 14; a++) for (let b = 0; b <= 3; b++) for (let c = 0; c <= 3; c++) {
+      const n = a + b + c;
       if (n < 1) continue;
-      const gap = n > 1 ? (span - n90 * SLAT - n42 * 42) / (n - 1) : 0;
-      if (n > 1 && (gap < 5 || gap > 14)) continue;
-      if (n === 1 && span - n90 * SLAT - n42 * 42 < -0.5) continue;
-      const score = Math.abs(gap - 8) + n * 0.01 + n42 * 0.5;
-      if (!best || score < best.score) best = { n90, n42, gap, score };
+      const used = a * 90 + b * 65 + c * 42;
+      const gap = n > 1 ? (span - used) / (n - 1) : 0;
+      if (n > 1 && (gap < gmin || gap > gmax)) continue;
+      if (n === 1 && (span - used < -0.5 || span - used > gmax)) continue; // una sola tablilla: que cubra el fondo
+      const score = Math.abs(gap - 8) + n * 0.01 + (b + c) * 0.4;
+      if (!best || score < best.score) best = { n: [a, b, c], gap: n > 1 ? gap : 0, lead: n === 1 ? (span - used) / 2 : 0, score };
     }
-  }
-  if (!best) { const n = Math.max(1, Math.floor((span + 8) / (SLAT + 8))); best = { n90: n, n42: 0, gap: n > 1 ? (span - n * SLAT) / (n - 1) : 0 }; }
-  const widths = [...Array(best.n42).fill(42), ...Array(best.n90).fill(SLAT)];
-  let zc = sz0;
+  };
+  search(5, 14);
+  if (!best) search(3, 22);
+  if (!best) { const a = Math.max(1, Math.floor((span + 8) / 98)); best = { n: [a, 0, 0], gap: a > 1 ? (span - a * 90) / (a - 1) : 0, lead: 0 }; }
+  const widths = [42, 65, 90].flatMap((w) => Array(best.n[WID.indexOf(w)]).fill(w));
+  let zc = sz0 + best.lead;
   const k = widths.length;
   widths.forEach((w) => {
-    p.L(`Tablilla de ${name.toLowerCase()}`, w === 42 ? 'pino19x42' : 'pino19x90', 'x', x1 - x0, x0, ys, zc, 'y');
+    p.L(`Tablilla de ${name.toLowerCase()}`, w === 42 ? 'pino19x42' : w === 65 ? 'pino19x65' : 'pino19x90', 'x', x1 - x0, x0, ys, zc, 'y');
     zc += w + best.gap;
   });
   p.L(`Borde de ${name.toLowerCase()}`, rim, 'x', x1 - x0, x0, ys, z0 + inset);
@@ -101,7 +105,7 @@ function escalera(p, v) {
   }
   p.tip(`Pilares delanteros inclinados ${Math.round((a * 180) / Math.PI)}°: córtalos en ángulo arriba y abajo para que apoyen planos. Cada bandeja es más angosta que la de abajo (de ${cm(D)} a ${cm(Dt)} cm de fondo), así la luz llega a todas las plantas.`);
   p.tip('Los travesaños de cada bandeja van por dentro de los pilares, desde el de atrás hasta la cara delantera del inclinado: córtales la punta en el mismo ángulo y atorníllalos a los dos pilares (2 tornillos por lado). Así cada bandeja amarra el costado y el mueble queda rígido.');
-  p.tip('Las tablillas van con unas 8 mm de separación (parejas entre 5 y 14 mm): el agua escurre y no se pudre la madera. Si el fondo no calza justo con tablillas de 1×4", se usa una de 1×2" para que no queden huecos grandes.');
+  p.tip('Las tablillas van con unas 8 mm de separación (parejas entre 5 y 14 mm): el agua escurre y no se pudre la madera. Si el fondo no calza justo, se combinan tablillas de 1×4", 1×3" y 1×2" para que cubran todo el fondo y no queden huecos grandes.');
   return screws;
 }
 
