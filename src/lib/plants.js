@@ -7,6 +7,7 @@ import { cm } from './util.js';
  * Medidas en mm: x = ancho, y = alto, z = fondo (z = 0 atrás).
  */
 const P = 41; // pilar de pino 2×2"
+const RAIL = 65; // travesaño de bandeja 1×3"
 const SLAT = 90; // tabla 1×4"
 const T = 19; // espesor de tablas 1×
 
@@ -17,8 +18,9 @@ const T = 19; // espesor de tablas 1×
  */
 function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = z1, name = 'Bandeja', inset = 0 }) {
   const rimW = rim === 'pino19x90' ? 90 : 42;
-  p.L('Travesaño de bandeja', 'pino19x42', 'z', railZ1 - railZ0, x0, ys - 42, railZ0, 'x');
-  p.L('Travesaño de bandeja', 'pino19x42', 'z', railZ1 - railZ0, x1 - T, ys - 42, railZ0, 'x');
+  // travesaños de 1×3": van por dentro de los pilares y llegan hasta el canto (cara exterior) de los de adelante y atrás
+  p.L('Travesaño de bandeja', 'pino19x65', 'z', railZ1 - railZ0, x0, ys - RAIL, railZ0, 'x');
+  p.L('Travesaño de bandeja', 'pino19x65', 'z', railZ1 - railZ0, x1 - T, ys - RAIL, railZ0, 'x');
   // inset: los bordes quedan por DENTRO de la línea de pilares (no a tope entre ellos); los travesaños sí llegan hasta los pilares
   const sz0 = z0 + inset + T + 2;
   const sz1 = z1 - inset - T - 2;
@@ -85,14 +87,14 @@ function escalera(p, v) {
   // amarras traseras de lado a lado, por detrás de los pilares (atornilladas a los dos: no a tope)
   p.L('Amarra trasera', 'pino19x90', 'x', W, 0, H - 90, -T);
   p.L('Amarra trasera', 'pino19x90', 'x', W, 0, 40, -T);
-  const yLo = 40 + 90 + 42 + 40; // sobre la amarra de abajo
+  const yLo = 40 + 90 + RAIL + 40; // sobre la amarra de abajo
   const yHi = H - 90 - 42 - 60; // bajo la amarra de arriba (con el borde)
   const n = fitLevels(p, v.niveles || 4, yHi - yLo, H, 'bandejas');
   let screws = 0;
   for (let i = 0; i < n; i++) {
     const ys = yLo + ((yHi - yLo) * i) / (n - 1);
     // el travesaño va por dentro de los dos pilares, del de atrás hasta la cara delantera del inclinado (se atornilla a ambos)
-    const railEnd = front(ys - 42) - 2;
+    const railEnd = front(ys - RAIL / 2); // hasta el canto del pilar inclinado (a media altura del travesaño)
     const zf = front(ys + 42) - 2; // el borde delantero no sobresale del pilar
     const r = tray(p, { x0: P, x1: W - P, ys, z0: 0, z1: zf, railZ0: 0, railZ1: railEnd });
     screws += r.slats * 4 + 8;
@@ -109,7 +111,7 @@ function clasico(p, v) {
   const H = v.alto * 10;
   const D = v.fondo * 10;
   for (const x of [0, W - P]) for (const z of [0, D - P]) p.L('Pilar', 'pino41', 'y', H, x, 0, z);
-  const yLo = 80 + 42;
+  const yLo = 80 + RAIL;
   const yHi = H - 42; // el borde de la repisa de arriba queda a ras de los pilares
   const n = fitLevels(p, v.niveles || 5, yHi - yLo, H, 'repisas');
   let screws = 0;
@@ -147,10 +149,10 @@ function divisor(p, v) {
   }
   if (cuts.length > 2) p.tip(`Mide ${cm(W)} cm: las amarras se hacen de dos tramos que se empalman justo sobre un pilar del medio.`);
   const boxH = 42; // borde de la jardinera (1×2")
-  const yLo = 60 + 90 + 42 + 30;
+  const yLo = 60 + 90 + RAIL + 30;
   const yHi = H - 90 - boxH - 40;
   const want = Math.max(1, v.jardineras || 4);
-  const fit = Math.max(1, Math.floor((yHi - yLo) / (boxH + 42 + 30) + 0.5)); // cuántas caben sin tocarse (con el desfase entre columnas)
+  const fit = Math.max(1, Math.floor((yHi - yLo) / (boxH + RAIL + 30) + 0.5)); // cuántas caben sin tocarse (con el desfase entre columnas)
   const per = Math.min(want, fit);
   if (per < want) p.tip(`Con ${cm(H)} cm de alto caben ${per} jardinera${per > 1 ? 's' : ''} por columna sin que se tapen: se ajustó sola.`);
   const step = per > 1 ? (yHi - yLo) / (per - 0.5) : 0;

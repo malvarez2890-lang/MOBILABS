@@ -8,7 +8,7 @@ export const PRICE_NOTE =
   'Precios de ejemplo en pesos chilenos (CLP), solo para tener un orden de magnitud: no vienen de ninguna tienda. Edita cada precio con el de tu proveedor; se guardan en este navegador.';
 
 const SHEET_DEFAULT = { mel18: 42000, mel15: 33000, mdf18: 36000, mdf15: 30000, ter18: 52000, ter15: 42000, hdf3: 11000 }; // por plancha de la medida más usada
-const BAR_DEFAULT = { pino41: 6500, pino70: 15000, pino19x90: 7000, pino19x42: 3800, pino45x95: 9500, pino90x90: 21000, redonda45: 9500, redonda70: 17000 }; // por listón
+const BAR_DEFAULT = { pino41: 6500, pino70: 15000, pino19x90: 7000, pino19x65: 5200, pino19x42: 3800, pino45x95: 9500, pino90x90: 21000, redonda45: 9500, redonda70: 17000 }; // por listón
 const EDGE_PER_M = 450; // tapacanto, por metro
 
 // reglas por nombre del herraje, de lo más específico a lo más general
@@ -85,7 +85,7 @@ const SHEET_TERM = {
 };
 const BAR_TERM = {
   pino41: 'pino cepillado 2x2 41x41 mm', pino70: 'pino cepillado 3x3 70x70 mm', pino19x90: 'pino cepillado 1x4 19x90 mm',
-  pino19x42: 'pino cepillado 1x2 19x42 mm', pino45x95: 'pino cepillado 2x4 45x95 mm', pino90x90: 'pino cepillado 4x4 90x90 mm', redonda45: 'varilla redonda pino 45 mm', redonda70: 'varilla redonda pino 70 mm',
+  pino19x65: 'pino cepillado 1x3 19x65 mm', pino19x42: 'pino cepillado 1x2 19x42 mm', pino45x95: 'pino cepillado 2x4 45x95 mm', pino90x90: 'pino cepillado 4x4 90x90 mm', redonda45: 'varilla redonda pino 45 mm', redonda70: 'varilla redonda pino 70 mm',
 };
 const HW_TERMS = [
   [/^tapa cubre/i, 'tapa cubre tornillo confirmat adhesiva'], [/^tornillo confirmat/i, 'tornillo confirmat 7x50'], [/^tornillo o clavo 3/i, 'clavo 3x16 mm para trasera mdf'],
