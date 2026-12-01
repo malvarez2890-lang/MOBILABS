@@ -3,6 +3,7 @@ import { buildDrawing, techSpec } from '../src/lib/plans.js';
 import { buildManual } from '../src/lib/manual.js';
 import assert from 'node:assert/strict';
 import { FURNITURE, buildFurniture, defaultsFor } from '../src/lib/types.js';
+import { ORDER } from '../src/lib/categories.js';
 import { SHEETS, LINEARS } from '../src/lib/materials.js';
 import { packAll } from '../src/lib/packing.js';
 import { buildShopping } from '../src/lib/shopping.js';
@@ -111,6 +112,8 @@ function check(label, typeId, values) {
   return { m, plans, shop };
 }
 
+for (const f of FURNITURE) assert.ok(ORDER.includes(f.id), `el mueble ${f.id} no está en ningún grupo del inicio (src/lib/categories.js)`);
+assert.deepEqual([...ORDER].filter((id) => !FURNITURE.some((f) => f.id === id)), [], 'categories.js nombra muebles que no existen');
 let runs = 0;
 let withIssues = 0;
 for (const type of FURNITURE) {

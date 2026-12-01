@@ -515,6 +515,8 @@ export default function App() {
   ];
   const warns = notes.filter((n) => n.level === 'warn');
   const [dockEl, setDockEl] = useState(null);
+  // enganche para generar las imágenes de los muebles del inicio (npm run renders)
+  useEffect(() => { window.__mobilabsSnapshot = (w, h, o) => { try { return viewerApi.current?.snapshot(w, h, o) || null; } catch { return null; } }; }, []);
   // instalar como app: el navegador muestra su aviso; si no lo ofrece (iPhone, otros), se explica cómo hacerlo
   const installApp = async () => {
     const r = await promptInstall();
@@ -762,6 +764,7 @@ export default function App() {
           onLogin={() => setAccDlg('auth')}
           onAllDesigns={() => setAccDlg('designs')}
           onInstall={isInstalled() ? null : installApp}
+          onTutorial={() => { setHome(false); setTourOpen(true); }}
         />
       )}
       <DonVirutaAssistant
