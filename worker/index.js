@@ -59,7 +59,8 @@ const sameText = (a, b) => { // comparación en tiempo constante
 };
 const emailOk = (e) => typeof e === 'string' && e.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const clean = (s, max) => String(s ?? '').trim().slice(0, max);
-const isAdmin = (env, email) => String(env.ADMIN_EMAILS || '').toLowerCase().split(/[,;\s]+/).filter(Boolean).includes(email.toLowerCase());
+const adminList = (env) => String(env.ADMIN_EMAILS || env.ADMIN_EMAIL || ''); // acepta ADMIN_EMAILS o ADMIN_EMAIL
+const isAdmin = (env, email) => adminList(env).toLowerCase().split(/[,;\s]+/).filter(Boolean).includes(email.toLowerCase());
 const publicUser = (env, u) => ({ id: u.id, email: u.email, name: u.name || '', isAdmin: isAdmin(env, u.email), createdAt: u.created_at });
 
 function cors(req) {
@@ -180,7 +181,7 @@ async function api(req, env, url) {
   const M = req.method;
 
   // estado del servidor: solo dice si cada cosa está configurada (sí/no), nunca muestra valores
-  if (path === '/api/health') return json(req, { ok: true, config: { baseDeDatos: !!env.DB, administrador: !!String(env.ADMIN_EMAILS || '').trim(), correoDeRecuperacion: !!(env.MAIL_USER && env.MAIL_APP_PASSWORD) } });
+  if (path === '/api/health') return json(req, { ok: true, config: { baseDeDatos: !!env.DB, administrador: !!adminList(env).trim(), correoDeRecuperacion: !!(env.MAIL_USER && env.MAIL_APP_PASSWORD) } });
 
   if (path === '/api/register' && M === 'POST') {
     const b = await body(req);
