@@ -1,7 +1,7 @@
 import React from 'react';
 import { cm } from '../lib/util.js';
 import { materialOf } from '../lib/materials.js';
-import { printHtml } from '../lib/print.js';
+import { printHtml, a3Orientation } from '../lib/print.js';
 import { labelColor, labelStroke } from './Lists.jsx';
 
 /* ------------------------------------------------------------------ PLANIMETRÍA */
@@ -94,7 +94,7 @@ export function Planos({ drawing, spec, title, subtitle }) {
   const print = (which) => {
     const el = which === 'spec' ? specRef.current : ref.current;
     if (!el) return;
-    printHtml(which === 'spec' ? `${title}: especificación técnica` : `${title}: planimetría`, el.innerHTML, which !== 'spec');
+    printHtml(which === 'spec' ? `${title}: especificación técnica` : `${title}: planimetría`, el.innerHTML, which === 'spec' ? false : a3Orientation(total.w, total.h).landscape, which === 'spec' ? {} : { paper: 'A3', fit: true });
   };
   return (
     <section className="docs">
@@ -122,7 +122,7 @@ export function Planos({ drawing, spec, title, subtitle }) {
               <line x1="0" y1="52" x2="640" y2="52" stroke={INK} strokeWidth="2" />
               <text x="14" y="36" className="vt" style={{ fontSize: 30 }}>{title}</text>
               <text x="14" y="86" style={{ font: '22px system-ui,sans-serif', fill: INK }}>{subtitle}</text>
-              <text x="14" y="116" style={{ font: '22px system-ui,sans-serif', fill: INK }}>Cotas en cm · escala aprox. 1 : {drawing.scaleN} en A4 apaisado</text>
+              <text x="14" y="116" style={{ font: '22px system-ui,sans-serif', fill: INK }}>Cotas en cm · escala aprox. 1 : {drawing.scaleN} en A3</text>
               <text x="14" y="140" style={{ font: '20px system-ui,sans-serif', fill: '#555' }}>MOBILABs · mobilabs.elbunkerservers.com · verifica en obra</text>
             </g>
           </svg>

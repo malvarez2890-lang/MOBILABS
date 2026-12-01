@@ -1,5 +1,6 @@
 import { SHEETS, LINEARS } from './materials.js';
 import { cm, fmt } from './util.js';
+import { a3Orientation } from './print.js';
 
 /**
  * Planimetría base: vistas ortogonales (frente, lateral y planta) con cotas, a partir de las piezas del modelo.
@@ -132,9 +133,10 @@ export function buildDrawing(model) {
   const colX = [60, 60 + colW[0] + padR, 60 + colW[0] + colW[1] + 2 * padR];
   const rowY = [40 + padT, 40 + padT + rowMm[0] * s + padB + padT];
   const total = { w: Math.max(sheetW, colX[2] + colW[2] + padR), h: rowY[1] + rowMm[1] * s + padB + 150 };
-  // escala aproximada al imprimir en A4 apaisado (277 mm útiles de ancho)
+  // escala aproximada al imprimir en A3 apaisado: la hoja se ajusta para caber entera en una página (vertical u horizontal, la que dé el dibujo más grande)
   const NICE = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
-  const raw = 1 / ((s * 277) / total.w);
+  const { widthMm: printW } = a3Orientation(total.w, total.h); // mm de ancho que ocupa la hoja impresa
+  const raw = 1 / ((s * printW) / total.w);
   const scaleN = NICE.reduce((a, b) => (Math.abs(Math.log(b / raw)) < Math.abs(Math.log(a / raw)) ? b : a));
   const views = grid.flatMap((r, ri) => r.map((k, ci) => {
     const v = V[k];
