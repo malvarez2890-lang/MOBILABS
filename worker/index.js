@@ -179,7 +179,8 @@ async function api(req, env, url) {
   const path = url.pathname.replace(/\/+$/, '');
   const M = req.method;
 
-  if (path === '/api/health') return json(req, { ok: true });
+  // estado del servidor: solo dice si cada cosa está configurada (sí/no), nunca muestra valores
+  if (path === '/api/health') return json(req, { ok: true, config: { baseDeDatos: !!env.DB, administrador: !!String(env.ADMIN_EMAILS || '').trim(), correoDeRecuperacion: !!(env.MAIL_USER && env.MAIL_APP_PASSWORD) } });
 
   if (path === '/api/register' && M === 'POST') {
     const b = await body(req);
