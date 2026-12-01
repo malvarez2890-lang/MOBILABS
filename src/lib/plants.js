@@ -57,8 +57,9 @@ function tray(p, { x0, x1, ys, z0, z1, rim = 'pino19x42', railZ0 = z0, railZ1 = 
 }
 
 /** Cuántos niveles caben en `range` con al menos 14 cm entre uno y otro (si se pidieron más, se ajusta solo y se avisa). */
-function fitLevels(p, want, range, H, what) {
-  const n = Math.max(2, Math.min(want, Math.floor(range / 140) + 1));
+function fitLevels(p, want, range, H, what, pitch = 300) {
+  // pitch: separación mínima entre un nivel y el siguiente; deja unos 20 cm libres para el macetero y la planta
+  const n = Math.max(2, Math.min(want, Math.floor(range / pitch) + 1));
   if (n < want) p.tip(`Con ${cm(H)} cm de alto caben ${n} ${what} con espacio para los maceteros: se ajustó solo.`);
   return n;
 }
@@ -93,7 +94,7 @@ function escalera(p, v) {
   p.L('Amarra trasera', 'pino19x90', 'x', W, 0, 40, -T);
   const yLo = 40 + 90 + RAIL + 40; // sobre la amarra de abajo
   const yHi = H - 90 - 42 - 60; // bajo la amarra de arriba (con el borde)
-  const n = fitLevels(p, v.niveles || 4, yHi - yLo, H, 'bandejas');
+  const n = fitLevels(p, v.niveles || 4, yHi - yLo, H, 'bandejas', 260);
   let screws = 0;
   for (let i = 0; i < n; i++) {
     const ys = yLo + ((yHi - yLo) * i) / (n - 1);
@@ -153,12 +154,13 @@ function divisor(p, v) {
   }
   if (cuts.length > 2) p.tip(`Mide ${cm(W)} cm: las amarras se hacen de dos tramos que se empalman justo sobre un pilar del medio.`);
   const boxH = 42; // borde de la jardinera (1×2")
+  const CLEAR = 200; // espacio libre mínimo sobre cada jardinera para el macetero y la planta
   const yLo = 60 + 90 + RAIL + 30;
-  const yHi = H - 90 - boxH - 40;
+  const yHi = H - 90 - boxH - CLEAR; // la última jardinera deja CLEAR libre bajo la amarra de arriba
   const want = Math.max(1, v.jardineras || 4);
-  const fit = Math.max(1, Math.floor((yHi - yLo) / (boxH + RAIL + 30) + 0.5)); // cuántas caben sin tocarse (con el desfase entre columnas)
+  const fit = Math.max(1, Math.floor((yHi - yLo) / (boxH + RAIL + CLEAR) + 0.5)); // cuántas caben dejando CLEAR libre sobre cada una (con el desfase entre columnas)
   const per = Math.min(want, fit);
-  if (per < want) p.tip(`Con ${cm(H)} cm de alto caben ${per} jardinera${per > 1 ? 's' : ''} por columna sin que se tapen: se ajustó sola.`);
+  if (per < want) p.tip(`Con ${cm(H)} cm de alto caben ${per} jardinera${per > 1 ? 's' : ''} por columna con espacio para las plantas (20 cm libres sobre cada una): se ajustó sola.`);
   const step = per > 1 ? (yHi - yLo) / (per - 0.5) : 0;
   let screws = 0;
   let boxes = 0;
