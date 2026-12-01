@@ -10,6 +10,7 @@ import { credenza } from './credenza.js';
 import { buildBanca, buildMesaCentroListones, buildSofa } from './outdoor.js';
 import { buildMural, buildEstanteTaller, buildBancoTrabajo } from './workshop.js';
 import { buildPlantas } from './plants.js';
+import { buildCarro } from './crate.js';
 
 // ---------- helpers para declarar parámetros (valores en cm salvo que se indique) ----------
 const num = (key, label, def, min, max, step = 1, unit = 'cm', extra = {}) => ({ type: 'num', key, label, def, min, max, step, unit, ...extra });
@@ -988,6 +989,28 @@ export const FURNITURE = [
       { name: 'Divisor con jardineras', values: { modelo: 'divisor', columnas: 4, anchoColumna: 45, alto: 220, fondo: 30, jardineras: 5, exterior: false } },
     ],
     build(v) { return buildPlantas(v); },
+  },
+  // ---------------------------------------------------------------- CARRO PARA VINILOS
+  {
+    id: 'carro', name: 'Carro para vinilos', desc: 'Cajón con ruedas, asas caladas y un frente bajo; en terciado, MDF o melamina',
+    params: [
+      num('ancho', 'Ancho libre', 40, 33, 80, 1, 'cm', { section: 'Medidas' }),
+      num('fondo', 'Fondo (cuánto se apilan los discos)', 38, 20, 70),
+      num('alto', 'Alto total (con ruedas)', 56, 40, 90),
+      num('altoFrente', 'Alto del frente', 24, 10, 50),
+      num('abertura', 'Abertura bajo el frente', 10, 0, 30),
+      bool('asas', 'Asas caladas en los laterales', true, { section: 'Detalles' }),
+      sel('ruedaTam', 'Tamaño de las ruedas', 'fino', WHEEL_SIZES),
+      { ...MAT, def: 'ter18' },
+    ],
+    presets: [
+      { name: 'Carro para LPs 12"', values: {} },
+      { name: 'Grande, 80 LPs (50 de fondo)', values: { fondo: 50, ancho: 42, alto: 60 } },
+      { name: 'Bajo, para singles y 45 RPM', values: { ancho: 20, fondo: 40, alto: 36, altoFrente: 16, abertura: 6 } },
+      { name: 'En MDF con ruedas grandes', values: { mat: 'mdf18', ruedaTam: 'grueso' } },
+      { name: 'Sin abertura (cajón cerrado)', values: { abertura: 0, altoFrente: 30 } },
+    ],
+    build(v) { return buildCarro(v); },
   },
 ];
 

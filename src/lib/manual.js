@@ -86,6 +86,7 @@ export function buildManual(model, plans, shop) {
   const plantDivider = has('Pilar') && has('Amarra') && hasRe(/^Tablilla de jardinera/);
   const plantClassic = has('Pilar') && !plantDivider && hasRe(/^Tablilla de/);
   const workbench = has('Travesaño bajo lateral');
+  const cart = has('Lateral') && has('Base') && has('Trasera') && has('Frente') && !has('Base inferior');
   const benchBack = has('Pata delantera') && has('Tablón de asiento');
   const benchX = has('Pata en X');
   const benchBoard = has('Costado') && has('Tapa') && has('Faldón') && !has('Respaldo');
@@ -191,6 +192,13 @@ export function buildManual(model, plans, shop) {
     asm.push(stBy(`Haz el segundo costado igual y compara los dos: las alturas de las repisas deben coincidir.`, (q) => !isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
     asm.push(stBy(`Une los dos costados poniendo las tablillas de las repisas ${refAll(/^Tablilla/)}, con unos 8 mm entre una y otra, todas parejas, atornilladas a los travesaños. Con las repisas puestas, mide las diagonales: deben ser iguales.`, nm(/^Tablilla/)));
     asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada repisa, por dentro de los pilares, apoyados sobre los travesaños: evitan que los maceteros se resbalen.`, nm(/^Borde/)));
+  } else if (cart) {
+    asm.push(stBy(`Laterales ${refAll(/^Lateral$/)}: traza en cada uno el asa (óvalo de 14 × 3,2 cm a 5,5 cm del borde de arriba) y las esquinas redondeadas de arriba (radio ~6 cm; una lata de pintura sirve de plantilla). Calado: un agujero de 20 mm en cada extremo del óvalo y une con la caladora. Lija los cantos hasta que no pinchen. Los dos son iguales.`, nm(/^Lateral$/)));
+    asm.push(stBy(`Base ${refAll(/^Base$/)}: pon un lateral acostado sobre el cartón (cara de afuera hacia abajo) y encaja la base en su borde de abajo, a ras del canto. Tarugos con cola y confirmat; después pon el otro lateral encima.`, nm(/^(Base)$/)));
+    asm.push(stBy(`Trasera ${refAll(/^Trasera$/)}: va entre los laterales, apoyada sobre la base y a ras de atrás. Fíjala con tarugos, cola y confirmat. Mide las diagonales: deben ser iguales para que el carro no quede torcido.`, nm(/^Trasera$/)));
+    asm.push(stBy(`Frente ${refAll(/^Frente$/)}: va entre los laterales, adelante, dejando abajo la abertura del plano (la medida entre la base y el borde de abajo del frente). Márcala en ambos laterales con la huincha y escuadra antes de fijarlo, y fíjalo con tarugos y confirmat.`, nm(/^Frente$/)));
+    asm.push(st(`Ruedas: atornilla las placas de las 4 ruedas bajo la base, a 8 mm de los bordes, con tornillos 5×30 y piloto (las placas llegan hasta los laterales). Las dos de adelante llevan freno. Dale vuelta al carro con cuidado entre dos personas.`, [], 'all'));
+    asm.push(`Prueba: empújalo con una carga de discos. Si una rueda queda en el aire, calza la placa con una golilla. Aplica una mano de barniz o aceite a los cantos calados.`);
   } else if (workbench) {
     const noCub = has('Tablón de cubierta') ? 'Tablón de cubierta' : 'Cubierta';
     asm.push(stBy(`Costado de la izquierda: apoya dos patas ${refAll(/^Pata$/)} sobre el piso, una junto a la otra, y marca en ambas la altura del faldón (justo bajo la cubierta) y la del travesaño bajo (~14 cm del piso). Une cada par con el faldón lateral ${refAll(/^Faldón lateral$/)} arriba y el travesaño bajo lateral ${refAll(/^Travesaño bajo lateral$/)} abajo: van por dentro de las patas, con cola y 2 tornillos 6×120 por unión (con piloto).`, (q) => isLeft(q) && /^(Pata|Faldón lateral|Travesaño bajo lateral)$/.test(q.name) && q.center[2] < model.bbox.max[2] * 2));

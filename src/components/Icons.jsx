@@ -17,6 +17,7 @@ const P = {
   estanteTaller: <><path d="M5 3v18M19 3v18M5 7h14M5 12h14M5 17h14" /></>,
   bancoTrabajo: <><path d="M2 9h20v3H2zM4 12v9M20 12v9M4 17h16M8 9V6h3v3" /></>,
   plantas: <><path d="M6 21L10 4M18 21V4M8 16h10M9 11h9M10 7h8M13 7c0-2 1-3 3-3M15 11c0-2 1-3 3-3" /></>,
+  carro: <><path d="M5 5v11M19 5v11M5 10h14M5 16h14M8 16v0" /><circle cx="7" cy="19" r="1.6" /><circle cx="17" cy="19" r="1.6" /></>,
   sofa: <><path d="M4 11V7h16v4M2 11h4v5h12v-5h4v7H2zM4 18v2M20 18v2" /></>,
   vinilos: <><rect x="3" y="3" width="18" height="18" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></>,
 };

@@ -19,6 +19,34 @@ export function partGeometry(p) {
     g.rotateY(-Math.PI / 2);
     return g;
   }
+  if (p.shape === 'crateSide') { // lateral de carro: esquinas de arriba redondeadas y asa calada (plano lateral: fondo × alto)
+    const R = Math.min((p.round || 60) / 10, sz / 3, sy / 3);
+    const sh = new THREE.Shape();
+    sh.moveTo(-sz / 2, -sy / 2);
+    sh.lineTo(sz / 2, -sy / 2);
+    sh.lineTo(sz / 2, sy / 2 - R);
+    sh.absarc(sz / 2 - R, sy / 2 - R, R, 0, Math.PI / 2, false);
+    sh.lineTo(-sz / 2 + R, sy / 2);
+    sh.absarc(-sz / 2 + R, sy / 2 - R, R, Math.PI / 2, Math.PI, false);
+    sh.closePath();
+    if (p.slot) {
+      const w = Math.min(p.slot.w / 10, sz - 2 * R - 2);
+      const h = p.slot.h / 10;
+      const cy = sy / 2 - p.slot.top / 10 - h / 2;
+      const r = h / 2;
+      const hole = new THREE.Path();
+      hole.moveTo(-w / 2 + r, cy - h / 2);
+      hole.lineTo(w / 2 - r, cy - h / 2);
+      hole.absarc(w / 2 - r, cy, r, -Math.PI / 2, Math.PI / 2, false);
+      hole.lineTo(-w / 2 + r, cy + h / 2);
+      hole.absarc(-w / 2 + r, cy, r, Math.PI / 2, (3 * Math.PI) / 2, false);
+      sh.holes.push(hole);
+    }
+    const g = new THREE.ExtrudeGeometry(sh, { depth: sx, bevelEnabled: false, curveSegments: 14 });
+    g.translate(0, 0, -sx / 2);
+    g.rotateY(-Math.PI / 2);
+    return g;
+  }
   if (p.shape === 'vnotchV') { // lateral con una muesca en V abajo (patas de banco)
     const nh = Math.min(sy * 0.6, (p.notchH || p.size[1] * 0.28) / 10);
     const nw = Math.min(sz * 0.8, (p.notchW || p.size[2] * 0.45) / 10);
