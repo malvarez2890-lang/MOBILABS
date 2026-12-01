@@ -85,6 +85,15 @@ export function buildManual(model, plans, shop) {
   const ladder = has('Pilar delantero inclinado');
   const plantDivider = has('Pilar') && has('Amarra') && hasRe(/^Tablilla de jardinera/);
   const plantClassic = has('Pilar') && !plantDivider && hasRe(/^Tablilla de/);
+  const workbench = has('Travesaño bajo lateral');
+  const benchBack = has('Pata delantera') && has('Tablón de asiento');
+  const benchX = has('Pata en X');
+  const benchBoard = has('Costado') && has('Tapa') && has('Faldón') && !has('Respaldo');
+  const sofaBeams = has('Poste delantero');
+  const sofaBoard = has('Costado') && has('Respaldo');
+  const tableSlats = has('Listón de tapa');
+  const muralPanel = has('Tablero de herramientas');
+  const drawerTable = has('Lateral de cajones') && !carcass;
   const S = []; // secciones
   const add = (title, steps) => {
     const list = steps.filter(Boolean).map((x) => (typeof x === 'string' ? { t: x } : x));
@@ -182,6 +191,63 @@ export function buildManual(model, plans, shop) {
     asm.push(stBy(`Haz el segundo costado igual y compara los dos: las alturas de las repisas deben coincidir.`, (q) => !isLeft(q) && /^(Pilar|Travesaño de bandeja)$/.test(q.name)));
     asm.push(stBy(`Une los dos costados poniendo las tablillas de las repisas ${refAll(/^Tablilla/)}, con unos 8 mm entre una y otra, todas parejas, atornilladas a los travesaños. Con las repisas puestas, mide las diagonales: deben ser iguales.`, nm(/^Tablilla/)));
     asm.push(stBy(`Fija los bordes ${refAll(/^Borde/)} adelante y atrás de cada repisa, por dentro de los pilares, apoyados sobre los travesaños: evitan que los maceteros se resbalen.`, nm(/^Borde/)));
+  } else if (workbench) {
+    const noCub = has('Tablón de cubierta') ? 'Tablón de cubierta' : 'Cubierta';
+    asm.push(stBy(`Costado de la izquierda: apoya dos patas ${refAll(/^Pata$/)} sobre el piso, una junto a la otra, y marca en ambas la altura del faldón (justo bajo la cubierta) y la del travesaño bajo (~14 cm del piso). Une cada par con el faldón lateral ${refAll(/^Faldón lateral$/)} arriba y el travesaño bajo lateral ${refAll(/^Travesaño bajo lateral$/)} abajo: van por dentro de las patas, con cola y 2 tornillos 6×120 por unión (con piloto).`, (q) => isLeft(q) && /^(Pata|Faldón lateral|Travesaño bajo lateral)$/.test(q.name) && q.center[2] < model.bbox.max[2] * 2));
+    asm.push(stBy(`Haz el costado de la derecha igual al primero y compáralos uno sobre otro: las marcas y las alturas deben coincidir.`, (q) => !isLeft(q) && /^(Pata|Faldón lateral|Travesaño bajo lateral)$/.test(q.name)));
+    asm.push(stBy(`Une los dos costados con los faldones largos ${refAll(/^Faldón$/)} (adelante y atrás, arriba) y los travesaños bajos largos ${refAll(/^Travesaño bajo$/)} (adelante y atrás, abajo). Pon el banco de pie entre dos personas, atornilla cada unión con cola y 2 tornillos 6×120.`, nm(/^(Faldón|Travesaño bajo)$/)));
+    asm.push(`Escuadra la estructura: mide las dos diagonales por arriba (deben dar lo mismo, ±2 mm) y apoya el nivel en los faldones. Corrige antes de poner la cubierta: después ya no se puede mover.`);
+    if (has('Repisa inferior')) asm.push(stBy(`Apoya la repisa inferior ${refAll(/^Repisa inferior$/)} sobre los travesaños bajos y atorníllala desde arriba (4 tornillos por lado). Es donde cargas lo pesado: ayuda a que el banco no camine.`, nm(/^Repisa inferior$/)));
+    if (has('Cubierta inferior')) {
+      asm.push(stBy(`Cubierta, primera capa ${refAll(/^Cubierta inferior$/)}: dala vuelta sobre el cartón, apoya el banco encima centrado (con ~5 cm de vuelo en todo el contorno para poder poner sargentos) y atorníllala desde los faldones hacia arriba.`, nm(/^Cubierta inferior$/)));
+      asm.push(stBy(`Segunda capa ${refAll(/^Cubierta$/)}: pasa cola fría pareja sobre la primera, pon la segunda encima haciendo coincidir los cantos y atorníllalas desde abajo (tornillos 4×50, sin atravesar la cara de trabajo). Ponle peso encima o sargentos hasta que seque.`, nm(/^Cubierta$/)));
+    } else {
+      asm.push(stBy(`Tablones de la cubierta ${refAll(/^Tablón de cubierta$/)}: ponlos sobre los faldones, centrados y con ~5 cm de vuelo, parejos entre sí (unos 5 mm de separación). Atorníllalos a los faldones de adelante, de atrás y de los lados, 2 tornillos por apoyo. Lija los desniveles al terminar.`, nm(/^Tablón de cubierta$/)));
+    }
+    if (has('Panel de herramientas')) {
+      asm.push(stBy(`Panel de herramientas: atornilla los dos parantes ${refAll(/^Parante del panel$/)} por detrás de las patas traseras (6×120, con cola) y luego el tablero ${refAll(/^Panel de herramientas$/)} a los parantes.`, nm(/^(Parante del panel|Panel de herramientas)$/)));
+      asm.push(stBy(`Listones franceses ${refAll(/^Listón francés$/)}: cortados a 45° (bisel hacia arriba y hacia el tablero), atornillados al panel cada ~25 cm y con la separación del modelo. Los soportes de las herramientas se cuelgan de ellos.`, nm(/^Listón francés$/)));
+    }
+    if (fx('vise')) asm.push(st(`Prensa de banco: ubícala en la esquina marcada, con las mordazas sobresaliendo ~7 cm del borde para poder agarrar piezas largas. Márcala con lápiz, haz los agujeros de los pernos coche (10×120) atravesando la cubierta y apriétala con tuercas y golillas por debajo.`, [], 'all'));
+    asm.push(`Instala los niveladores bajo cada pata y regúlalos hasta que el banco quede firme y a nivel: el piso de un taller casi nunca es plano.`);
+  } else if (benchBack) {
+    asm.push(stBy(`Costados: une cada pata delantera ${refAll(/^Pata delantera$/)} con su pata trasera ${refAll(/^Pata trasera$/)} (la trasera sube más, es la del respaldo) por medio del faldón lateral ${refAll(/^Faldón lateral$/)} arriba y el travesaño lateral ${refAll(/^Travesaño lateral$/)} abajo. Cola y 2 tornillos 5×80 por unión, con piloto. Haz los dos costados iguales.`, nm(/^(Pata delantera|Pata trasera|Faldón lateral|Travesaño lateral)$/)));
+    asm.push(stBy(`Une los dos costados con los faldones ${refAll(/^Faldón$/)} de adelante y de atrás, bajo la línea del asiento. Mide las diagonales: deben ser iguales para que no se tuerza.`, nm(/^Faldón$/)));
+    asm.push(stBy(`Pon los tablones del asiento ${refAll(/^Tablón de asiento$/)} sobre los faldones, parejos y con unos 10 mm entre ellos para que escurra el agua, con ~4 cm de vuelo a los lados. Atorníllalos de a 2 tornillos por apoyo.`, nm(/^Tablón de asiento$/)));
+    asm.push(stBy(`Respaldo: atornilla las tablas ${refAll(/^Tabla de respaldo$/)} a las patas traseras, una sobre otra con el espacio del modelo, con tornillos 4×50.`, nm(/^Tabla de respaldo$/)));
+  } else if (benchX) {
+    asm.push(`Antes de armar: las patas en X ${refAll(/^Pata en X$/)} se cortan en ángulo arriba y abajo (el plano indica el ángulo) para que apoyen planas en el piso y bajo los tablones. Corta una, comprueba que apoya bien y úsala de plantilla para las otras tres.`);
+    asm.push(stBy(`Cada X: pon una pata por fuera del travesaño de la tapa ${refAll(/^Travesaño de tapa$/)} y la otra por dentro. En el cruce, intercala el taco separador ${refAll(/^Taco separador$/)} entre las dos patas y atraviesa todo con un perno coche 8×140 con tuerca y golilla. Repite en el otro extremo.`, nm(/^(Pata en X|Taco separador)$/)));
+    asm.push(stBy(`Une cada X al travesaño de la tapa: perno coche arriba (atraviesa pata y travesaño) y un tornillo 6×120 por pata. Revisa que las dos X queden paralelas y a la misma distancia.`, nm(/^Travesaño de tapa$/)));
+    asm.push(stBy(`Une las dos X con el travesaño bajo ${refAll(/^Travesaño bajo$/)}: va a ras de los tacos, atornillado a las patas interiores. Sin él, la banca se ladea.`, nm(/^Travesaño bajo$/)));
+    asm.push(stBy(`Tablones del asiento ${refAll(/^Tablón de asiento$/)}: sobre los travesaños de tapa, con unos 10 mm entre sí y vuelo parejo a los lados; 2 tornillos 5×80 por apoyo.`, nm(/^Tablón de asiento$/)));
+  } else if (benchBoard) {
+    asm.push(stBy(`Costados ${refAll(/^Costado$/)}: marca la muesca en V de abajo (en el plano), córtala con la caladora y lija el borde. Los dos costados son iguales.`, nm(/^Costado$/)));
+    asm.push(stBy(`Une los dos costados con los faldones ${refAll(/^Faldón$/)} adelante y atrás, bajo la tapa: tarugos con cola y tornillos 4×40 por el costado. Verifica la escuadra con las diagonales.`, nm(/^Faldón$/)));
+    asm.push(stBy(`Primera capa de la tapa ${refAll(/^Tapa$/)}: apóyala sobre los costados y faldones y atorníllala desde abajo, centrada.`, (q) => q.name === 'Tapa' && q.min[1] === Math.min(...model.parts.filter((x) => x.name === 'Tapa').map((x) => x.min[1]))));
+    asm.push(stBy(`Segunda capa: pega con cola fría toda la cara, ponla encima haciendo coincidir los cantos y atorníllala desde abajo. Déjala con peso hasta que seque.`, nm(/^Tapa$/)));
+  } else if (sofaBeams) {
+    asm.push(stBy(`Costados: une cada poste delantero ${refAll(/^Poste delantero$/)} con su poste trasero ${refAll(/^Poste trasero$/)} por medio del brazo ${refAll(/^Brazo$/)} arriba y de los listones de costado ${refAll(/^Listón de costado$/)} entre ambos (uno por nivel, parejos). Cola y 2 tornillos 5×80 por unión, con piloto. Hazlos iguales.`, nm(/^(Poste delantero|Poste trasero|Brazo|Listón de costado)$/)));
+    asm.push(stBy(`Une los dos costados con los travesaños del asiento ${refAll(/^Travesaño del asiento$/)}: van por dentro, a la altura del asiento, atornillados a los postes. Mide las diagonales para escuadrar.`, nm(/^Travesaño del asiento$/)));
+    asm.push(stBy(`Asiento: pon los listones ${refAll(/^Listón de asiento$/)} sobre los travesaños, con ~10 mm entre ellos, y atorníllalos (2 tornillos por apoyo).`, nm(/^Listón de asiento$/)));
+    asm.push(stBy(`Respaldo: atornilla los listones ${refAll(/^Listón de respaldo$/)} a los postes traseros, uno sobre otro con el espacio del modelo.`, nm(/^Listón de respaldo$/)));
+    if (fx('cushion')) asm.push(st(`Pon los cojines de asiento y de respaldo (se mandan a hacer a la medida del plano, en tela para exterior). Los de respaldo se apoyan contra los listones, sin fijarlos.`, [], 'all'));
+  } else if (sofaBoard) {
+    asm.push(stBy(`Costados ${refAll(/^Costado$/)}: son los dos laterales con la forma del brazo. Lija los cantos y revisa que sean iguales.`, nm(/^Costado$/)));
+    asm.push(stBy(`Une la base del asiento ${refAll(/^Base del asiento$/)} entre los costados con tarugos, cola y tornillos (4×50 cada ~15 cm). Verifica la escuadra con las diagonales.`, nm(/^Base del asiento$/)));
+    asm.push(stBy(`Pon el frente ${refAll(/^Frente$/)} y el apoyo central ${refAll(/^Apoyo central$/)}: dan rigidez y evitan que la base se hunda en el medio.`, nm(/^(Frente|Apoyo central)$/)));
+    asm.push(stBy(`Fija el respaldo ${refAll(/^Respaldo$/)} a los costados y a la base por atrás, con cola y tornillos cada ~15 cm.`, nm(/^Respaldo$/)));
+    if (fx('cushion')) asm.push(st(`Pon los cojines (se mandan a hacer a la medida del plano). Se apoyan sobre la base y contra el respaldo, sin fijarlos.`, [], 'all'));
+  } else if (tableSlats) {
+    asm.push(stBy(`Costados: une dos patas ${refAll(/^Pata$/)} con el faldón lateral ${refAll(/^Faldón lateral$/)} arriba, por dentro, con cola y 2 tornillos 5×80 por unión (con piloto). Haz los dos costados iguales.`, (q) => /^(Pata|Faldón lateral)$/.test(q.name)));
+    asm.push(stBy(`Une los costados con los faldones ${refAll(/^Faldón$/)} de adelante y atrás. Mide las diagonales: deben ser iguales.`, nm(/^Faldón$/)));
+    if (has('Travesaño de repisa')) asm.push(stBy(`Repisa baja: atornilla los travesaños ${refAll(/^Travesaño de repisa$/)} a las patas, adelante y atrás, y apoya encima los listones ${refAll(/^Listón de repisa$/)} con unos 10 mm entre ellos.`, nm(/^(Travesaño de repisa|Listón de repisa)$/)));
+    asm.push(stBy(`Tapa de listones ${refAll(/^Listón de tapa$/)}: ponlos sobre los faldones, parejos y con unos 8 mm de separación (usa un taco de 8 mm). Atorníllalos con 2 tornillos 4×40 por apoyo. Estilo pallet: lija bien los cantos.`, nm(/^Listón de tapa$/)));
+  } else if (muralPanel) {
+    asm.push(stBy(`Pon el tablero ${refAll(/^Tablero de herramientas$/)} acostado sobre el piso, con la cara de adelante hacia arriba. Marca con huincha y lápiz la línea de cada listón francés, con la separación del plano, y comprueba con la escuadra que queden paralelas.`, nm(/^Tablero de herramientas$/)));
+    asm.push(`Corta los listones franceses ${refAll(/^Listón francés$/)} a lo largo con la sierra inclinada a 45°: así cada tira da dos mitades, una para el tablero (bisel hacia arriba y hacia el tablero) y otra para el soporte que se cuelga encima.`);
+    asm.push(stBy(`Atornilla y pega los listones al tablero, siguiendo las marcas: bisel hacia arriba y hacia el tablero, un tornillo 4×35 cada ~25 cm. Revisa con un soporte de prueba que encaje justo.`, nm(/^Listón francés$/)));
+    asm.push(`Instalación en la muralla: marca en la pared el borde de abajo a la altura indicada, nivela con el nivel de burbuja y ubica pilares o tabiques con un detector. Haz los agujeros, pon los tarugos y atornilla el tablero por los costados y al centro, sin forzarlo.`);
   } else if (chair) {
     asm.push(st(`Arma los dos costados: une cada ${ref('Pata delantera')} con su ${ref('Pata trasera')} mediante los ${ref('Travesaño lateral')} y el ${ref('Faldón lateral')}, con tarugos encolados. Verifica la escuadra con la escuadra de carpintero.`, [/^Pata/, 'Travesaño lateral', 'Faldón lateral']));
     asm.push(st(`Une los dos costados con el ${ref('Faldón')} y el ${ref('Travesaño inferior')}. Mide las diagonales: deben ser iguales.`, ['Faldón', 'Travesaño inferior']));
@@ -192,6 +258,11 @@ export function buildManual(model, plans, shop) {
     asm.push(st(`Coloca los ${ref('Lateral')} de pie, a la separación del plano, y une el ${ref('Panel trasero')} entre ellos si el diseño lo lleva.`, ['Lateral', 'Panel trasero']));
     asm.push(st(`Pon la ${ref('Tapa')} con la cara bonita hacia abajo, apoya encima el conjunto de laterales y fíjalo con confirmat/escuadras desde adentro; la tapa debe sobresalir parejo por los costados.`, [/^Tapa/]));
     asm.push(`Da vuelta el escritorio entre dos personas (o apoyado en un lateral) y verifica que quede a plomo.`);
+  } else if (drawerTable) {
+    asm.push(stBy(`Cajonera (estructura de los cajones): une los laterales ${refAll(/^Lateral de cajones$/)}, la trasera ${refAll(/^Trasera de cajones$/)}, el travesaño frontal ${refAll(/^Travesaño frontal$/)} y el trasero ${refAll(/^Travesaño trasero de cajones$/)}${has('Divisor de cajones') ? `, y el divisor ${refAll(/^Divisor de cajones$/)}` : ''}. Verifica la escuadra con las diagonales antes de apretar.`, nm(/^(Lateral de cajones|Trasera de cajones|Travesaño frontal|Travesaño trasero de cajones|Divisor de cajones)$/)));
+    asm.push(stBy(`Patas ${refAll(/^Pata$/)}: fíjalas a los costados y a las esquinas de la estructura con tarugos, cola y tornillos. Revisa que queden a plomo.`, nm(/^Pata$/)));
+    if (has('Listón del marco de repisa')) asm.push(stBy(`Repisa baja: atornilla el marco ${refAll(/^Listón del marco de repisa$/)} a las patas y apoya encima los listones ${refAll(/^Listón de repisa$/)} con unos 8 mm entre ellos.`, nm(/^(Listón del marco de repisa|Listón de repisa)$/)));
+    asm.push(stBy(`Tapa ${refAll(/^Tapa$/)}: dala vuelta con la cara bonita hacia abajo, apoya encima la estructura centrada y fíjala desde adentro con escuadras y tornillos 4×16 (sin atravesarla).`, nm(/^Tapa$/)));
   } else if (frameTable) {
     asm.push(st(`Arma los dos marcos laterales: une cada ${ref(/^Faldón (corto|lateral)$/)} a dos patas con tarugos encolados y tornillo 4×50 mm; verifica que queden en escuadra.`, [/^Pata/, /^Faldón (corto|lateral)$/]));
     asm.push(st(`Une los marcos con los ${ref(/^Faldón (largo)$/)} formando la estructura; si hay ${ref('Travesaño central')}, agrégalos ahora. Mide las diagonales para comprobar que está en escuadra.`, [/^Faldón largo$/, 'Travesaño central']));
@@ -199,11 +270,16 @@ export function buildManual(model, plans, shop) {
     if (has('Panel trasero')) asm.push(st(`Atornilla el ${ref('Panel trasero')} a los faldones traseros por dentro.`, ['Panel trasero']));
     asm.push(st(`Da vuelta la tapa (${ref('Tapa').replace(/^Tapa/, 'tapa')}) con la cara bonita hacia abajo sobre el cartón, apoya la estructura encima centrada y fíjala con las escuadras metálicas y tornillos 4×16 mm.`, [/^Tapa/]));
   } else if (productLegs) {
+    asm.push(`Antes de montar las patas, lija la tapa y dale las manos de barniz o aceite por las dos caras: con las patas puestas es mucho más difícil. Déjala secar.`);
     asm.push(st(`Pon la ${ref('Tapa')} con la cara bonita hacia abajo sobre una manta.`, [/^Tapa/]));
     asm.push(st(`Marca la posición de las patas: respeta el retranqueo del plano (cota en la planta). Atornilla las ${hw(/^placa de montaje/i)?.qty || 4} placas de montaje bajo la tapa, con tornillos 4×16 mm sin atravesarla.`, [/^Tapa/]));
     asm.push(st(`Enrosca cada pata cónica en su placa (traen un tornillo o inserto roscado). Apriétalas a mano y gira hasta que no hagan juego; si se sueltan, agrega un poco de cola o fijador.`, [], 'legs'));
+    asm.push(`Da vuelta el mueble entre dos personas, sin arrastrarlo, y apóyalo sobre el piso. Comprueba que no cojea: las cuatro patas deben apoyar a la vez. Si una queda corta, regúlala con un nivelador o un fieltro bajo la pata.`);
+    asm.push(`Empuja suavemente por un costado y por una esquina: no debe oscilar. Si se mueve, aprieta las placas de montaje o agrega una pata o placa intermedia.`);
   } else if (steel) {
-    asm.push(st(`Suelda o atornilla el marco de acero según el plano (lo normal es mandarlo a hacer a un taller con las cotas indicadas). Revisa que quede plano y en escuadra y pásale una mano de pintura negro mate.`, [], 'legs'));
+    asm.push(`Marco de acero: lo normal es mandarlo a hacer a un taller con las cotas del plano (Planos → vistas). Pide tubo cuadrado según la ficha técnica, soldado a escuadra, con las patas al largo indicado y ya pintado (negro mate) para no hacerlo tú.`);
+    asm.push(st(`Revisa el marco al recibirlo: apóyalo sobre una superficie plana, comprueba que no cojea (las cuatro patas apoyan a la vez) y mide las diagonales: deben ser iguales. Si hay una pata más corta, no la fuerces: devuélvelo al taller.`, [], 'legs'));
+    asm.push(`Pasa los rieles superiores por los agujeros de fijación del marco: comprueba que están a la distancia de las escuadras o tornillos que vas a usar. Si no vienen, taladra el acero con broca para metal de 5 mm, con aceite de corte.`);
     asm.push(st(`Da vuelta la tapa con la cara bonita hacia abajo, apoya el marco encima y fíjalo con las placas y tornillos 4×16 mm desde los rieles superiores.`, [/^Tapa/]));
   } else if (metalLegs || woodLegs) {
     asm.push(`Une las partes principales según el modelo 3D (revisa cada letra del Despiece) con tarugos, cola y tornillos.`);
