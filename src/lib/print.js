@@ -2,12 +2,9 @@ export const SITE_URL = 'https://mobilabs.elbunkerservers.com/';
 
 /** Área útil (mm) del dibujo en A3, según la orientación de la hoja: ancho y alto máximos de la lámina. */
 export const A3_FIT = { landscape: { w: 404, h: 238 }, portrait: { w: 281, h: 372 } };
-/** Orientación de A3 en la que una lámina de proporción w/h se imprime más grande, y el ancho (mm) que ocupa. */
+/** Las láminas de planos se imprimen siempre en A3 apaisado; devuelve el ancho (mm) que ocupa una lámina de proporción w/h. */
 export function a3Orientation(w, h) {
-  const r = w / h;
-  const land = Math.min(A3_FIT.landscape.w, A3_FIT.landscape.h * r);
-  const port = Math.min(A3_FIT.portrait.w, A3_FIT.portrait.h * r);
-  return port > land ? { landscape: false, widthMm: port } : { landscape: true, widthMm: land };
+  return { landscape: true, widthMm: Math.min(A3_FIT.landscape.w, A3_FIT.landscape.h * (w / h)) };
 }
 
 /** Imprime (o guarda como PDF) un fragmento de la página en una hoja blanca, sin depender del resto de la interfaz. */
