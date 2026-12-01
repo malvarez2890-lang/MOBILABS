@@ -1,7 +1,7 @@
 import React from 'react';
 import { cm } from '../lib/util.js';
 import { materialOf } from '../lib/materials.js';
-import { printHtml, a3Orientation } from '../lib/print.js';
+import { printHtml } from '../lib/print.js';
 import { labelColor, labelStroke } from './Lists.jsx';
 
 /* ------------------------------------------------------------------ PLANIMETRÍA */
@@ -94,7 +94,7 @@ export function Planos({ drawing, spec, title, subtitle }) {
   const print = (which) => {
     const el = which === 'spec' ? specRef.current : ref.current;
     if (!el) return;
-    printHtml(which === 'spec' ? `${title}: especificación técnica` : `${title}: planimetría`, el.innerHTML, which === 'spec' ? false : a3Orientation(total.w, total.h).landscape, which === 'spec' ? {} : { paper: 'A3', fit: true });
+    printHtml(which === 'spec' ? `${title}: especificación técnica` : `${title}: planimetría`, el.innerHTML, which !== 'spec', which === 'spec' ? {} : { paper: 'A3', fit: true });
   };
   return (
     <section className="docs">

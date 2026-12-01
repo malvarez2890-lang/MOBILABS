@@ -1,6 +1,5 @@
 import { SHEETS, LINEARS } from './materials.js';
 import { cm, fmt } from './util.js';
-import { a3Orientation } from './print.js';
 
 /**
  * Planimetría base: vistas ortogonales (frente, lateral y planta) con cotas, a partir de las piezas del modelo.
@@ -121,22 +120,42 @@ export function buildDrawing(model) {
   const { min, max } = model.bbox;
   const W = max[0] - min[0], H = max[1] - min[1], D = max[2] - min[2];
   const V = Object.fromEntries(Object.keys(PROJ).map((k) => [k, buildView(model, k)]));
-  const padR = 100, padB = 190, padT = 50, sheetW = 2000;
+  const padR = 100, padB = 190, padT = 50;
+  // la lámina tiene EXACTAMENTE la proporción de la hoja A3 apaisada (404 × 281 mm útiles): el marco llena la página
+  const SHEET_W = 2000, SHEET_H = Math.round(2000 * (281 / 404));
+  const CART_H = 190; // alto reservado abajo a la derecha para el cajetín (solo bajo la vista isométrica)
   const isoAspect = Math.min(1.6, Math.max(0.75, V.iso.w / V.iso.h)); // proporción de la imagen render isométrica
   const grid = [['front', 'left', 'right'], ['back', 'plan', 'iso']];
   const colMm = [0, 1, 2].map((c) => Math.max(...grid.map((r) => V[r[c]].w)));
-  const rowMm = grid.map((r) => Math.max(...r.map((k) => V[k].h)));
-  const s = Math.min((sheetW - 3 * padR) / colMm.reduce((a, b) => a + b, 0), 1500 / (rowMm[0] + rowMm[1]));
-  const colW = colMm.map((c) => Math.max(c * s, 440)); // cada columna debe alojar el título de su vista
-  const isoH = colW[2] / isoAspect; // la imagen isométrica ocupa todo el ancho de su columna
-  rowMm[1] = Math.max(rowMm[1], isoH / s);
-  const colX = [60, 60 + colW[0] + padR, 60 + colW[0] + colW[1] + 2 * padR];
-  const rowY = [40 + padT, 40 + padT + rowMm[0] * s + padB + padT];
-  const total = { w: Math.max(sheetW, colX[2] + colW[2] + padR), h: rowY[1] + rowMm[1] * s + padB + 150 };
-  // escala aproximada al imprimir en A3 apaisado: la hoja se ajusta para caber entera en una página (vertical u horizontal, la que dé el dibujo más grande)
+  const rowMm0 = grid.map((r) => Math.max(...r.map((k) => V[k].h)));
+  // distribución para una escala s: devuelve lo que ocupa; se busca la escala más grande que cabe en la hoja
+  const layoutFor = (sc) => {
+    const colW = colMm.map((c) => Math.max(c * sc, 440)); // cada columna debe alojar el título de su vista
+    // la imagen isométrica ocupa el ancho de su columna, pero nunca más alto que su fila (no empuja a las demás vistas)
+    const isoH = Math.min(colW[2] / isoAspect, Math.max(rowMm0[1] * sc, 300));
+    const rowMm = [rowMm0[0], Math.max(rowMm0[1], isoH / sc)];
+    const need = 60 + colW[0] + colW[1] + colW[2] + 3 * padR;
+    const row1Y = 40 + padT + rowMm[0] * sc + padB + padT;
+    const bottom = row1Y + Math.max(rowMm0[1] * sc, 0) + padB; // fondo de las vistas normales
+    const isoBottom = row1Y + isoH + padB; // fondo de la vista isométrica (arriba del cajetín)
+    return { colW, isoH, rowMm, need, bottom, isoBottom, ok: need <= SHEET_W && bottom <= SHEET_H - 20 && isoBottom <= SHEET_H - CART_H };
+  };
+  let lo = 0.005, hi = 3;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (layoutFor(mid).ok) lo = mid; else hi = mid; }
+  const s = lo;
+  const L = layoutFor(s);
+  const { colW, isoH, rowMm } = L;
+  // lo que sobra se reparte parejo: entre columnas y entre filas (nada pegado a una esquina)
+  const gapX = padR + Math.max(0, SHEET_W - L.need) / 4;
+  const extraH = Math.max(0, Math.min(SHEET_H - 20 - L.bottom, SHEET_H - CART_H - L.isoBottom));
+  const colX = [60 + (gapX - padR), 0, 0];
+  colX[1] = colX[0] + colW[0] + gapX;
+  colX[2] = colX[1] + colW[1] + gapX;
+  const rowY = [40 + padT + extraH / 3, 40 + padT + extraH / 3 + rowMm[0] * s + padB + padT + extraH / 3];
+  const total = { w: SHEET_W, h: SHEET_H };
+  // escala aproximada al imprimir: la lámina llena el área útil del A3 apaisado (404 mm de ancho)
   const NICE = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
-  const { widthMm: printW } = a3Orientation(total.w, total.h); // mm de ancho que ocupa la hoja impresa
-  const raw = 1 / ((s * printW) / total.w);
+  const raw = 1 / ((s * 404) / total.w);
   const scaleN = NICE.reduce((a, b) => (Math.abs(Math.log(b / raw)) < Math.abs(Math.log(a / raw)) ? b : a));
   const views = grid.flatMap((r, ri) => r.map((k, ci) => {
     const v = V[k];

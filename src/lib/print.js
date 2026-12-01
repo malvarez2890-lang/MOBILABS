@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://mobilabs.elbunkerservers.com/';
 
 /** Área útil (mm) del dibujo en A3, según la orientación de la hoja: ancho y alto máximos de la lámina. */
-export const A3_FIT = { landscape: { w: 404, h: 238 }, portrait: { w: 281, h: 372 } };
+export const A3_FIT = { landscape: { w: 404, h: 279 }, portrait: { w: 281, h: 402 } };
 /** Las láminas de planos se imprimen siempre en A3 apaisado; devuelve el ancho (mm) que ocupa una lámina de proporción w/h. */
 export function a3Orientation(w, h) {
   return { landscape: true, widthMm: Math.min(A3_FIT.landscape.w, A3_FIT.landscape.h * (w / h)) };
@@ -29,7 +29,7 @@ export function printHtml(title, html, landscape = false, opts = {}) {
     h1 { font-size: 20px; margin: 0 0 2px; } h3 { font-size: 16px; margin: 0 0 6px; } .muted { color: #555; font-size: 11px; }
     .sec-head { display: flex; gap: 12px; align-items: baseline; } .btn, .mini, .plan-close { display: none !important; }
     .plan-svg { width: 100%; height: auto; display: block; border: 1px solid #999; }
-    ${opts.fit ? `h1 { font-size: 15px; margin: 0; } .sec-head { margin: 0 0 3px; } h3 { font-size: 12px; margin: 0; } .plan-sheet { padding: 0; break-inside: avoid; } .plan-svg { width: 100%; height: ${fitH}mm; border: 0; } .muted { font-size: 9px; }` : ''}
+    ${opts.fit ? `html, body { height: auto; } .sec-head, .doc-foot { display: none !important; } .plan-sheet { padding: 0; margin: 0; break-inside: avoid; } .plan-svg { width: 100%; height: ${fitH}mm; border: 0; }` : ''}
     .doc-h { margin: 14px 0 6px; font-size: 13px; color: #075b8d; text-transform: uppercase; letter-spacing: .04em; break-after: avoid; }
     table.spec { width: 100%; border-collapse: collapse; } table.spec th { text-align: left; width: 32%; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid #ccc; color: #333; }
     table.spec td { padding: 4px 0; border-bottom: 1px solid #ccc; }
@@ -39,7 +39,7 @@ export function printHtml(title, html, landscape = false, opts = {}) {
     .total { margin-top: 14px; font-size: 16px; text-align: right; border-top: 2px solid #333; padding-top: 8px; }
     .chip-l { display: inline-block; min-width: 22px; padding: 1px 5px; text-align: center; border: 1px solid #555; border-radius: 3px; font-weight: 700; }
     .step-img { display: block; width: 62%; max-width: 420px; margin: 6px 0 4px; border: 1px solid #bbb; }
-  </style></head><body><h1>${title}</h1>${html}<p class="muted" style="margin-top:14px">Hecho con MOBILABs · ${SITE_URL}</p></body></html>`);
+  </style></head><body>${opts.fit ? html : `<h1>${title}</h1>${html}<p class="muted" style="margin-top:14px">Hecho con MOBILABs · ${SITE_URL}</p>`}</body></html>`);
   d.close();
   const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } finally { setTimeout(() => f.remove(), 2000); } };
   setTimeout(go, 250);
