@@ -2,6 +2,7 @@ import { virutaEmit } from '../lib/donViruta.js';
 import React, { useEffect, useState } from 'react';
 import { api, setToken, fmtDate } from '../lib/account.js';
 import { ask } from '../lib/ui.js';
+import { isInstalled } from '../lib/install.js';
 
 const PRIVACY = [
   'Al crear una cuenta, MOBILABs guarda tu correo, tu nombre (si lo escribes), tu contraseña cifrada (nadie puede leerla) y los diseños que guardes.',
@@ -260,7 +261,7 @@ export function AdminDialog({ onClose, onOpenDesign, typeNames }) {
 }
 
 /* ---------------------------------------------------------------- botón y menú de la cuenta */
-export function AccountButton({ user, status, onLogin, onRegister, onDesigns, onAdmin, onLogout, onDeleteAccount, onTutorial, onHome, onProfile }) {
+export function AccountButton({ user, status, onLogin, onRegister, onDesigns, onAdmin, onLogout, onDeleteAccount, onTutorial, onHome, onProfile, onInstall }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const initial = user ? (user.name || user.email).trim()[0]?.toUpperCase() || '?' : '?';
@@ -289,6 +290,7 @@ export function AccountButton({ user, status, onLogin, onRegister, onDesigns, on
         )}
         <button onClick={() => { close(); onHome(); }}><b>Inicio</b><span>Volver a la pantalla de inicio</span></button>
         <button onClick={() => { close(); onTutorial(); }}><b>Tutorial</b><span>Recorrido guiado por la aplicación</span></button>
+        {onInstall && !isInstalled() && <button onClick={() => { close(); onInstall(); }}><b>Instalar app</b><span>Ábrela como una app, con su ícono y sin internet</span></button>}
         {user && (
           <>
             <button onClick={() => { close(); onLogout(); }}><b>Cerrar sesión</b></button>

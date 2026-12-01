@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
 import { api, getToken } from './lib/account.js';
+import './lib/install.js'; // escucha el aviso de instalación del navegador desde el inicio
 
 createRoot(document.getElementById('root')).render(<App />);
 
@@ -71,3 +72,8 @@ try {
     probe.src = `https://${MAIN}/icon-192.png?probe=${Date.now()}`;
   }
 } catch { /* sin redirección */ }
+
+// App instalable: el service worker guarda la app en el equipo (abre sin internet) y deja instalarla.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* sin soporte o sin permiso */ }); });
+}

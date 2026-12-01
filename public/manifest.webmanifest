@@ -1,14 +1,20 @@
 {
+  "id": "./",
   "name": "MOBILABs",
   "short_name": "MOBILABs",
   "description": "Diseña muebles, cubica los cortes y arma tu lista de compras",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "lang": "es",
   "background_color": "#252e3b",
   "theme_color": "#384456",
+  "categories": [
+    "productivity",
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icon-192.png",

@@ -9,7 +9,7 @@ import { DonVirutaWelcome } from './DonViruta.jsx';
 const EXAMPLES = ['mesa redonda para 6', 'rack de TV de 180 con puertas', 'escritorio con cajonera en MDF', 'estante de 1,2 m con ruedas', 'credenza para tocadiscos con patas cónicas'];
 
 /** Pantalla de inicio: "¿Qué tienes en mente hoy?", continuar, empezar uno nuevo o partir de un modelo listo. */
-export default function Home({ leaving, user, local, onContinueLocal, onOpenCloud, onNew, onPreset, onIntent, onLogin, onAllDesigns }) {
+export default function Home({ leaving, user, local, onContinueLocal, onOpenCloud, onNew, onPreset, onIntent, onLogin, onAllDesigns, onInstall }) {
   const [q, setQ] = useState('');
   const [pick, setPick] = useState(null);
   const pickType = FURNITURE.find((f) => f.id === pick);
@@ -48,6 +48,7 @@ export default function Home({ leaving, user, local, onContinueLocal, onOpenClou
             </div>
           )}
           {!q && <div className="home-ex">{EXAMPLES.map((e) => <button key={e} onClick={() => setQ(e)}>{e}</button>)}</div>}
+          {onInstall && <button className="home-install" onClick={onInstall}>⤓ Instalar como app</button>}
         </DonVirutaWelcome>
 
         {!user && (

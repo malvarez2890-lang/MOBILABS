@@ -18,6 +18,7 @@ import Home from './components/Home.jsx';
 import { DonVirutaAssistant } from './components/DonViruta.jsx';
 import { virutaEmit } from './lib/donViruta.js';
 import { preloadPoses } from './lib/viruta.js';
+import { promptInstall, installHelp, isInstalled } from './lib/install.js';
 import ExportMenu from './components/ExportMenu.jsx';
 import { AuthDialog, ResetDialog, DesignsDialog, AdminDialog, AccountButton, ProfileDialog, SaveDialog } from './components/Account.jsx';
 import { api, getToken, setToken } from './lib/account.js';
@@ -514,6 +515,12 @@ export default function App() {
   ];
   const warns = notes.filter((n) => n.level === 'warn');
   const [dockEl, setDockEl] = useState(null);
+  // instalar como app: el navegador muestra su aviso; si no lo ofrece (iPhone, otros), se explica cómo hacerlo
+  const installApp = async () => {
+    const r = await promptInstall();
+    if (r === 'accepted') notify('¡Listo!', 'MOBILABs se instaló. Búscala en tu pantalla de inicio o en tus aplicaciones.');
+    else if (r === null) notify('Instalar MOBILABs como app', installHelp());
+  };
   useEffect(() => { const id = setTimeout(preloadPoses, 1500); return () => clearTimeout(id); }, []); // poses de Don Viruta listas para el inicio
   const tips = notes.filter((n) => n.level === 'info');
 
@@ -573,7 +580,7 @@ export default function App() {
               <span>{cloudHere ? (saveStatus === 'Guardando…' ? 'Guardando…' : saveStatus === 'Sin guardar…' ? 'Guardar' : saveStatus === 'Guardado ✓' ? 'Guardado' : 'Guardar') : 'Guardar'}</span>
             </button>
           )}
-          <AccountButton user={user} status="" onLogin={() => setAccDlg('auth')} onRegister={() => setAccDlg('register')} onDesigns={() => setAccDlg('designs')} onAdmin={() => setAccDlg('admin')} onLogout={logout} onDeleteAccount={deleteAccount} onTutorial={() => { setHome(false); setTourOpen(true); }} onHome={() => setHome(true)} onProfile={() => setAccDlg('profile')} />
+          <AccountButton user={user} status="" onLogin={() => setAccDlg('auth')} onRegister={() => setAccDlg('register')} onDesigns={() => setAccDlg('designs')} onAdmin={() => setAccDlg('admin')} onLogout={logout} onDeleteAccount={deleteAccount} onTutorial={() => { setHome(false); setTourOpen(true); }} onHome={() => setHome(true)} onProfile={() => setAccDlg('profile')} onInstall={installApp} />
         </div>
       </header>
 
@@ -754,6 +761,7 @@ export default function App() {
           onIntent={(sg) => { virutaEmit('generation_started'); setTimeout(() => virutaEmit('generation_completed', { label: sg.label }), 700); setTypeId(sg.typeId); setStore((s) => ({ ...s, [sg.typeId]: { ...defaultsFor(getType(sg.typeId)), ...sg.values } })); setCloud(null); leaveHome(); }}
           onLogin={() => setAccDlg('auth')}
           onAllDesigns={() => setAccDlg('designs')}
+          onInstall={isInstalled() ? null : installApp}
         />
       )}
       <DonVirutaAssistant
