@@ -121,6 +121,8 @@ export const FURNITURE = [
       num('alto', 'Alto', 180, 40, 240),
       num('fondo', 'Fondo', 28, 15, 60),
       num('niveles', 'Niveles (espacios)', 5, 1, 12, 1, 'u', { section: 'Estructura' }),
+      sel('puertas', 'Puertas (zapatero cerrado)', 'ninguna', [['ninguna', 'Sin puertas (abierto)'], ['todas', 'Una puerta en cada nivel'], ['abajo', 'Solo en el nivel de abajo']]),
+      ...HANDLES((v) => v.puertas && v.puertas !== 'ninguna'),
       sel('base', 'Base', 'zocalo', BASE_OPTS),
       num('altoBase', 'Alto de la base', 6, 3, 20, 1, 'cm', { visibleIf: showBaseH }),
       ...CARCASS_LEGS('fino'),
@@ -130,16 +132,28 @@ export const FURNITURE = [
     presets: [
       { name: 'Clásico 5 niveles', values: {} },
       { name: 'Bajo para zapatos', values: { ancho: 70, alto: 60, fondo: 30, niveles: 3 } },
+      { name: 'Zapatero con puertas (60 cm)', values: { ancho: 60, alto: 110, fondo: 32, niveles: 5, puertas: 'todas', tirador: 'canto' } },
+      { name: 'Zapatero con puertas dobles (80 cm)', values: { ancho: 80, alto: 110, fondo: 32, niveles: 5, puertas: 'todas', tirador: 'canto' } },
+      { name: 'Zapatero alto, puerta abajo', values: { ancho: 70, alto: 150, fondo: 30, niveles: 6, puertas: 'abajo' } },
+      { name: 'Zapatero ancho con puertas', values: { ancho: 140, alto: 100, fondo: 32, niveles: 4, puertas: 'todas' } },
       { name: 'Alto y angosto', values: { ancho: 50, alto: 220, fondo: 25, niveles: 7, trasera: 'hdf' } },
     ],
     build(v) {
       const p = new PartList();
       const r = carcass(p, {
         mat: v.mat, W: v.ancho * 10, D: v.fondo * 10, H: v.alto * 10,
-        rows: Array.from({ length: v.niveles }, () => ({ cols: 1 })),
-        base: v.base, baseH: v.altoBase * 10, back: v.trasera, leg: legOf(v), loadFactor: 0.9,
+        rows: Array.from({ length: v.niveles }, (_, i) => ({ cols: 1, door: v.puertas === true || v.puertas === 'todas' || (v.puertas === 'abajo' && i === 0) })),
+        base: v.base, baseH: v.altoBase * 10, back: v.trasera, leg: legOf(v),
+        loadFactor: v.puertas && v.puertas !== 'ninguna' ? 1.1 : 0.9, // zapatero con puertas: carga liviana, repisas más largas sin divisor
+        handle: handleFromValues(v),
       });
       p.tip(`Cada nivel queda con ~${cm(r.rows[0].h)} cm de alto libre.`);
+      // zapatero: pares de zapatos que caben (≈ 1 par cada 28 cm de ancho libre, por nivel)
+      const hFree = r.rows[0].h / 10;
+      const perLevel = Math.max(1, Math.floor((r.rows[0].cw ? r.rows[0].cw / 10 : v.ancho - 4) / 28 + 0.3));
+      if (hFree >= 12 && hFree <= 26) p.tip(`Como zapatero: unos ${perLevel} par${perLevel > 1 ? 'es' : ''} por nivel (≈ ${perLevel * v.niveles} en total). Los niveles de ${cm(r.rows[0].h)} cm sirven para zapatos bajos; las botas y zapatillas altas piden 25 cm o más.`);
+      else if (hFree < 12 && v.niveles > 1) p.tip(`Niveles de ${cm(r.rows[0].h)} cm: solo caben zapatos muy bajos o sandalias. Para zapatos normales deja al menos 14 cm.`);
+      if (v.puertas && v.puertas !== 'ninguna') p.tip('Con puertas, deja una ranura o agujeros de ventilación atrás para que no se junte la humedad ni el olor.');
       return p.result();
     },
   },
