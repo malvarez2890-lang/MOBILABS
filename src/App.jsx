@@ -25,7 +25,7 @@ import { api, getToken, setToken } from './lib/account.js';
 import { buildDrawing, techSpec } from './lib/plans.js';
 import { buildManual } from './lib/manual.js';
 import { withFinish } from './lib/finishes.js';
-import { solidsOf, toIfc, toRevitPy } from './lib/bim.js';
+import { solidsOf, toIfc, toRevitPy, toCollada } from './lib/bim.js';
 import ContextMenu from './components/ContextMenu.jsx';
 import PropsDialog from './components/PropsDialog.jsx';
 import { partKeys, TEXTURES } from './lib/looks.js';
@@ -481,6 +481,7 @@ export default function App() {
     };
   };
   const exportIfc = () => { const i = bimInfo(); download(`${i.fileBase}.ifc`, toIfc(model, i), 'application/x-step', false); virutaEmit('project_exported', { what: 'archivo IFC' }); };
+  const exportSkp = () => { const i = bimInfo(); download(`${i.fileBase}.dae`, toCollada(model, i), 'model/vnd.collada+xml;charset=utf-8', false); virutaEmit('project_exported', { what: 'modelo para SketchUp' }); };
   const exportRevit = () => { const i = bimInfo(); download(`${i.fileBase}_familia_revit.py`, toRevitPy(model, i), 'text/x-python;charset=utf-8', false); virutaEmit('project_exported', { what: 'familia para Revit' }); };
 
   const exportCsv = () => {
@@ -575,7 +576,7 @@ export default function App() {
               {copiedCuts ? '¡Copiado!' : <>Copiar<span className="long"> despiece</span></>}
             </button>
           )}
-          {!PUBLISHED && <ExportMenu className="phone-only" onIfc={exportIfc} onRevit={exportRevit} onCsv={exportCsv} onPricesCsv={() => download('precios-mobilabs.csv', pricesToCsv(priced))} onGoTab={(t) => { setHome(false); setTab(t); setMview('resultados'); }} />}
+          {!PUBLISHED && <ExportMenu className="phone-only" onIfc={exportIfc} onRevit={exportRevit} onSkp={exportSkp} onCsv={exportCsv} onPricesCsv={() => download('precios-mobilabs.csv', pricesToCsv(priced))} onGoTab={(t) => { setHome(false); setTab(t); setMview('resultados'); }} />}
           {!home && (
             <button className={`btn save-btn ${cloudHere && saveStatus === 'Guardado ✓' ? 'ok' : ''}`} onClick={saveNow} title={user ? (cloudHere ? `Guardar «${cloud.name}» (Ctrl+S)` : 'Guardar este diseño en tu cuenta (Ctrl+S)') : 'Crea una cuenta para guardar tus diseños'}>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" /><path d="M8 3v6h8V3M8 21v-7h8v7" /></svg>
@@ -725,7 +726,7 @@ export default function App() {
           {[['piezas', 'Piezas'], ['cortes', 'Cortes'], ['compras', 'Compras'], ['planos', 'Planos'], ['manual', 'Manual']].map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
-          {!PUBLISHED && <ExportMenu className="in-tabs" onIfc={exportIfc} onRevit={exportRevit} onCsv={exportCsv} onPricesCsv={() => download('precios-mobilabs.csv', pricesToCsv(priced))} onGoTab={setTab} />}
+          {!PUBLISHED && <ExportMenu className="in-tabs" onIfc={exportIfc} onRevit={exportRevit} onSkp={exportSkp} onCsv={exportCsv} onPricesCsv={() => download('precios-mobilabs.csv', pricesToCsv(priced))} onGoTab={setTab} />}
         </div>
 
         <div className="print-head">

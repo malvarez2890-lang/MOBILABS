@@ -430,3 +430,88 @@ if DYNAMO:
     OUT = msg
 `;
 }
+
+// ---------------------------------------------------------------- Collada (.dae) → SketchUp, Blender, Rhino, 3ds Max…
+const xml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const idOf = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'x';
+
+/** Triángulos (caras hacia afuera) de un sólido en coordenadas de salida (mm, Z hacia arriba). */
+function meshOf(s) {
+  const X = s.x;
+  const Z = s.z;
+  const Y = [Z[1] * X[2] - Z[2] * X[1], Z[2] * X[0] - Z[0] * X[2], Z[0] * X[1] - Z[1] * X[0]]; // Y = Z × X (igual que en el IFC)
+  const at = (lx, ly, lz) => [0, 1, 2].map((i) => s.o[i] + lx * X[i] + ly * Y[i] + lz * Z[i]);
+  const verts = [];
+  const tris = [];
+  const centre = at(0, 0, s.h / 2);
+  const quad = (pts) => { // 3 o 4 puntos, se ordenan para que la cara mire hacia afuera
+    const a = pts[0], b = pts[1], c = pts[2];
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const m = pts.reduce((q, p) => [q[0] + p[0] / pts.length, q[1] + p[1] / pts.length, q[2] + p[2] / pts.length], [0, 0, 0]);
+    const out = (m[0] - centre[0]) * n[0] + (m[1] - centre[1]) * n[1] + (m[2] - centre[2]) * n[2];
+    const p = out >= 0 ? pts : [...pts].reverse();
+    const base = verts.length / 3;
+    p.forEach((q) => verts.push(r4(q[0]), r4(q[1]), r4(q[2])));
+    tris.push(base, base + 1, base + 2);
+    if (p.length === 4) tris.push(base, base + 2, base + 3);
+  };
+  if (s.k === 'cyl') {
+    const N = 28;
+    const ring = (z) => Array.from({ length: N }, (_, i) => at(s.r * Math.cos((2 * Math.PI * i) / N), s.r * Math.sin((2 * Math.PI * i) / N), z));
+    const lo = ring(0), hi = ring(s.h);
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; quad([lo[i], lo[j], hi[j], hi[i]]); }
+    const fan = (r, z) => { const c = at(0, 0, z); for (let i = 0; i < N; i++) quad([c, r[i], r[(i + 1) % N]]); };
+    fan(lo, 0); fan(hi, s.h);
+  } else {
+    const hx = s.dx / 2, hy = s.dy / 2, h = s.h;
+    const P = (a, b, c) => at(a * hx, b * hy, c * h);
+    quad([P(-1, -1, 0), P(1, -1, 0), P(1, 1, 0), P(-1, 1, 0)]); // abajo
+    quad([P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)]); // arriba
+    quad([P(-1, -1, 0), P(1, -1, 0), P(1, -1, 1), P(-1, -1, 1)]);
+    quad([P(-1, 1, 0), P(1, 1, 0), P(1, 1, 1), P(-1, 1, 1)]);
+    quad([P(-1, -1, 0), P(-1, 1, 0), P(-1, 1, 1), P(-1, -1, 1)]);
+    quad([P(1, -1, 0), P(1, 1, 0), P(1, 1, 1), P(1, -1, 1)]);
+  }
+  return { verts, tris };
+}
+
+/**
+ * Archivo Collada 1.4.1 (.dae) del mueble: cada pieza es un nodo con el nombre de su letra del despiece
+ * (A Lateral, B Base…), agrupadas por tipo, con su material y color. Unidades: milímetros; eje vertical Z.
+ * SketchUp lo importa con Archivo → Importar (formato "COLLADA").
+ */
+export function toCollada(model, info) {
+  const solids = info.solids;
+  const mats = [...new Set(solids.map((s) => s.mat))];
+  const matId = new Map(mats.map((m, i) => [m, `mat${i}_${idOf(m)}`]));
+  const colour = new Map(solids.map((s) => [s.mat, hex2rgb(/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#c8a571')]));
+  const geoms = solids.map((s, i) => {
+    const m = meshOf(s);
+    const id = `geo${i}`;
+    return `<geometry id="${id}" name="${xml(s.name)}"><mesh>
+<source id="${id}-pos"><float_array id="${id}-pos-a" count="${m.verts.length}">${m.verts.join(' ')}</float_array><technique_common><accessor source="#${id}-pos-a" count="${m.verts.length / 3}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+<vertices id="${id}-v"><input semantic="POSITION" source="#${id}-pos"/></vertices>
+<triangles material="m" count="${m.tris.length / 3}"><input semantic="VERTEX" source="#${id}-v" offset="0"/><p>${m.tris.join(' ')}</p></triangles>
+</mesh></geometry>`;
+  });
+  const effects = mats.map((m) => { const c = colour.get(m); return `<effect id="${matId.get(m)}-fx"><profile_COMMON><technique sid="common"><lambert><diffuse><color>${c.map((x) => r4(x)).join(' ')} 1</color></diffuse></lambert></technique></profile_COMMON></effect>`; });
+  const materials = mats.map((m) => `<material id="${matId.get(m)}" name="${xml(m)}"><instance_effect url="#${matId.get(m)}-fx"/></material>`);
+  const groups = new Map();
+  solids.forEach((s, i) => { if (!groups.has(s.group)) groups.set(s.group, []); groups.get(s.group).push(i); });
+  const nodes = [...groups.entries()].map(([g, idx]) => `<node id="g_${idOf(g)}" name="${xml(g)}" type="NODE">${idx.map((i) => {
+    const s = solids[i];
+    const nm = s.letter ? `${s.letter} ${s.name}` : s.name;
+    return `<node id="n${i}" name="${xml(nm)}" type="NODE"><instance_geometry url="#geo${i}"><bind_material><technique_common><instance_material symbol="m" target="#${matId.get(s.mat)}"/></technique_common></bind_material></instance_geometry></node>`;
+  }).join('')}</node>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+<asset><contributor><authoring_tool>MOBILABs ${xml(SITE_URL)}</authoring_tool></contributor><created>${new Date().toISOString()}</created><modified>${new Date().toISOString()}</modified><title>${xml(info.title)}</title><unit name="millimeter" meter="0.001"/><up_axis>Z_UP</up_axis></asset>
+<library_effects>${effects.join('')}</library_effects>
+<library_materials>${materials.join('')}</library_materials>
+<library_geometries>${geoms.join('')}</library_geometries>
+<library_visual_scenes><visual_scene id="Scene" name="${xml(info.typeName)}">${nodes.join('')}</visual_scene></library_visual_scenes>
+<scene><instance_visual_scene url="#Scene"/></scene>
+</COLLADA>
+`;
+}
